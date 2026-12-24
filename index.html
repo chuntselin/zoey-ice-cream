@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="小羽冰淇淋">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?8d3b8f60ce">
+<link rel="icon" type="image/png" href="icon-192.png?89dd90bc94">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1660,7 +1661,7 @@ const okSave=q=>q&&typeof q==='object'&&Number.isFinite(+q.done);
  1. 欄位只能增加，不能改名、改意思或刪掉；不認得的欄位原樣留著，退回舊版也不會掉
  2. 每個版本的存檔樣本放在 tests/saves，上線前每一份都要讀得回來
  3. 每次打開先把上次的存檔留一份（zoey.b0 最新，共三份；換版本時一定留），主存檔讀不到就用最新的備份 */
-const VER=109,SK='zoey.save',BK=['zoey.b0','zoey.b1','zoey.b2'];let XT={},XP={};
+const VER=110,SK='zoey.save',BK=['zoey.b0','zoey.b1','zoey.b2'];let XT={},XP={};
 const rdS=k=>{try{const q=JSON.parse(localStorage.getItem(k)||'null');return okSave(q)?q:null}catch(e){return null}};
 const keepX=q=>{for(const k in q)if(!(k in SV)&&k!=='px'&&k!=='ver')XT[k]=q[k];const o=outPx();if(q.px&&typeof q.px==='object')for(const k in q.px)if(!(k in o))XP[k]=q.px[k]};
 function bakup(q){try{const b=rdS(BK[0]),A=JSON.stringify(q);if(b&&(JSON.stringify(b)===A||(b.ver||0)===(q.ver||0)&&(q.ver||0)===VER&&(+q.t||0)-(+b.t||0)<144e5))return;for(let i=2;i>0;i--){const v=localStorage.getItem(BK[i-1]);if(v)localStorage.setItem(BK[i],v)}localStorage.setItem(BK[0],A)}catch(e){}}
