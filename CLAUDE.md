@@ -13,6 +13,7 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 - `game_v7.html` 是引擎，`core.py` 逐條修補成 `base.html`（每個舊字串都必須存在，否則會報錯）
 - `build.py` 把 `isl/*.js`、`princess.js`、`wear.js`、`scenes.js`、`map.js`、`clinic.js`、`castle.js`、`code.js` 併進去
 - `split.py` 把錄音切成 `v00.js`（共用）、`v01–v20.js`（每座島）、`v21.js`（診所、城堡）
+- `icon.py` 用遊戲裡的小羽畫主畫面圖示，存到 `web/`；`icon.py try` 只畫樣本到 `shots/`
 - `web.py` 產生 `docs/`：加上主畫面圖示、離線快取，檔名帶內容指紋，改版只重抓有變的檔案
 
 | 檔案 | 內容 |

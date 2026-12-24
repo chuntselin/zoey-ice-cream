@@ -6,18 +6,20 @@ for f in os.listdir(out):
 h=lambda b:hashlib.sha256(b).hexdigest()[:10];J=sorted(f for f in os.listdir('game') if f.endswith('.js'));HV={}
 for f in J:b=open('game/'+f,'rb').read();HV[f]=h(b);open(f'{out}/{f}','wb').write(b)
 s=open('game/index.html').read()
+# the content hash makes Safari fetch a new picture instead of its cached one
+ICON=lambda n:f'icon-{n}.png?'+h(open(f'web/icon-{n}.png','rb').read())
 def r(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:80]);s=s.replace(a,b)
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s,count=1)
-r('user-scalable=no">','user-scalable=no,viewport-fit=cover">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="小羽冰淇淋">\n<meta name="robots" content="noindex,nofollow">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="manifest" href="manifest.webmanifest">')
+r('user-scalable=no">','user-scalable=no,viewport-fit=cover">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="小羽冰淇淋">\n<meta name="robots" content="noindex,nofollow">\n<link rel="apple-touch-icon" href="'+ICON(180)+'">\n<link rel="icon" type="image/png" href="'+ICON(192)+'">\n<link rel="manifest" href="manifest.webmanifest">')
 r(':root{color-scheme:light}',':root{color-scheme:light;--sat:env(safe-area-inset-top)}')
 r('<script src="art.js"></script>','<script>window.HV='+json.dumps(HV,separators=(',',':'))+'</script>\n<script src="art.js?'+HV['art.js']+'"></script>')
 r('</body>',"<script>if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{const f=()=>window.__vall?r.active&&r.active.postMessage('fill'):setTimeout(f,3000);f()}).catch(()=>{})</script>\n</body>")
 open(out+'/index.html','w').write(s)
 for f in os.listdir('web'):shutil.copy('web/'+f,out)
 # no start_url: the icon then opens the page it was added from, transfer link included
-open(out+'/manifest.webmanifest','w').write(json.dumps(dict(id='./',scope='./',name='小羽的冰淇淋車',short_name='小羽冰淇淋',lang='zh-Hant',display='fullscreen',display_override=['fullscreen','standalone'],orientation='any',background_color='#ffd9b0',theme_color='#ffd9b0',icons=[dict(src=f'icon-{n}.png',sizes=f'{n}x{n}',type='image/png') for n in(192,512)]),ensure_ascii=False,indent=1))
+open(out+'/manifest.webmanifest','w').write(json.dumps(dict(id='./',scope='./',name='小羽的冰淇淋車',short_name='小羽冰淇淋',lang='zh-Hant',display='fullscreen',display_override=['fullscreen','standalone'],orientation='any',background_color='#ffd9b0',theme_color='#ffd9b0',icons=[dict(src=ICON(n),sizes=f'{n}x{n}',type='image/png') for n in(192,512)]),ensure_ascii=False,indent=1))
 open(out+'/sw.js','w').write('''// version '''+ver+'''. the page is always asked from the network first (4 s), everything else is kept by content fingerprint
 const C='zoey-site',F='''+json.dumps(HV,separators=(',',':'))+''',CORE=['art.js','gown.js','doc.js','v00.js','v21.js'];
 const root=self.registration.scope,U=f=>root+f+'?'+F[f];
