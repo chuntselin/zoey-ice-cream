@@ -1,0 +1,30 @@
+{
+ "done": 17,
+ "look": {
+  "monkey": "berry",
+  "dog": "matcha"
+ },
+ "cur": {
+  "lv": 17,
+  "i": 2,
+  "p": {
+   "type": "parf",
+   "layers": [],
+   "balls": [],
+   "tops": [],
+   "sf": null,
+   "grow": 0,
+   "lid": 0,
+   "amp": 0,
+   "fz": 0,
+   "lay": [
+    "matcha",
+    "matcha",
+    "matcha",
+    "matcha"
+   ]
+  }
+ },
+ "last": 16,
+ "t": 1798091704017
+}

@@ -1,0 +1,25 @@
+{
+ "done": 58,
+ "look": {
+  "gecko": "kiwi",
+  "gibbon": "mango"
+ },
+ "cur": {
+  "lv": 58,
+  "i": 2,
+  "p": {
+   "type": "bagt",
+   "layers": [],
+   "balls": [],
+   "tops": [],
+   "sf": null,
+   "grow": 0,
+   "lid": 0,
+   "amp": 0,
+   "fz": 0,
+   "icd": 1
+  }
+ },
+ "last": 57,
+ "t": 1798091799122
+}

@@ -1,0 +1,59 @@
+# 開發說明
+
+單一畫布的 2D 遊戲，純 JavaScript，沒有函式庫。所有指令都在 `src/` 執行。
+
+```bash
+cd src && ./setup.sh            # 第一次：從 docs/ 還原素材與錄音，並建置
+python3 core.py && python3 build.py   # 改完程式後建置，產生 game/index.html
+./release.sh 106 "這版改了什麼"   # 上線：建置 → 舊存檔測試 → 產生 docs/ → 網站測試 → commit + tag + push
+```
+
+## 建置流程
+
+- `game_v7.html` 是引擎，`core.py` 逐條修補成 `base.html`（每個舊字串都必須存在，否則會報錯）
+- `build.py` 把 `isl/*.js`、`princess.js`、`wear.js`、`scenes.js`、`map.js`、`clinic.js`、`castle.js` 併進去
+- `split.py` 把錄音切成 `v00.js`（共用）、`v01–v20.js`（每座島）、`v21.js`（診所、城堡）
+- `web.py` 產生 `docs/`：加上主畫面圖示、離線快取，檔名帶內容指紋，改版只重抓有變的檔案
+
+| 檔案 | 內容 |
+|---|---|
+| `isl/NN_*.js` | 每座島的動物、冰品、做法 |
+| `princess.js`、`wear.js` | 存檔裡的公主資料、換裝、舞會、寶石；57 套衣服 |
+| `clinic.js` | 八種小傷、診所工具與步驟 |
+| `castle.js`、`map.js`、`scenes.js` | 首頁與城堡、地圖、遊樂園 |
+
+## 存檔規則（一定要遵守）
+
+1. 欄位只能增加，不能改名、改意思或刪除；不認得的欄位原樣保留
+2. 改到存檔時，先把目前版本的存檔樣本放進 `tests/saves/`，並讓 `saves.py` 全部通過
+3. `VERSION` 每版加一，換版本時遊戲會自動備份舊存檔
+
+## 設計規則
+
+- 玩家兩歲：沒有失敗、按鈕越少越好、手指直接操作；每個動作也能用連點完成；新動作要有手指教學
+- 能點的東西都用女聲說英文；旁白是台灣國語，會用喔、囉、耶
+- 全螢幕靠「加入主畫面」。Safari 的網頁全螢幕往下滑就會退出，網頁關不掉，不要改成自動進入
+- 每座島三套衣服，借一套穿著過完五關、看完診、開完舞會才會變成小羽的
+
+## 測試
+
+`saves.py` 舊存檔、`ut.py 0 100 L` 逐關、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`trx.py 0` 動物受傷時的動作。`L` 是橫向，`P` 是直向。
+
+## 錄音
+
+只改程式不需要這一段。新增或修改中文句子時：
+
+```bash
+./voice-setup.sh                       # 下載模型，約 1.5 GB
+python3 build.py && python3 lines2.py  # 列出所有句子
+python3 rec_tw.py && python3 qa_tw.py  # 錄新句子並檢查
+python3 rec_tw.py pack                 # 併入 data/voice-zh.js
+python3 rec_en.py                      # extra_en.json 裡的新英文
+```
+
+- `spk.py` 決定實際念的句子（台灣口語），`twg2p.py` 是教育部讀音
+- `rec_tw.py pack` 需要全部句子的 wav；只補少數幾句時，直接把新句子的 mp3 併進 `data/voice-zh.js`，不要整批重打包
+
+## 隱私
+
+這是公開 repo。不要放繪本原檔、家人照片或任何就醫資訊。

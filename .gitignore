@@ -1,0 +1,16 @@
+src/game/
+src/data/
+src/shots/
+src/base.html
+src/chk.js
+src/lines.json
+src/tts/tw/
+src/tts/zv/
+src/tts/spkm/
+src/tts/work/
+src/tts/*.onnx
+src/tts/*.bin
+src/tts/sherpa*
+__pycache__/
+*.log
+*.mp3
