@@ -8,7 +8,7 @@ with sync_playwright() as p:
     for nm,w,h in(('L',1133,744),('P',744,1133),('T',390,844)):
         def page(**k):
             c=b.new_context(viewport=dict(width=w,height=h),has_touch=True,device_scale_factor=2);g=c.new_page();e=[];g.on('pageerror',lambda x:e.append(str(x)[:200]));g.goto(BASE+k.get('u',''));g.wait_for_function("window.__ev&&window.__ev('!!GI&&!!DI')",timeout=60000);return c,g,e,(lambda q:g.evaluate("q=>window.__ev(q)",q))
-        c,g,e,ev=page();ev(f"(()=>{{{Q};save();enter('home');return 0}})()");time.sleep(.8);g.screenshot(path=f'shots/home_{nm}.png');want=ev(ST);code=ev("codeEnc()");full=ev("fullEnc()");x,y=ev("btns()[0].slice(1)");g.touchscreen.tap(x,y);time.sleep(2.4);s=ev("scene");g.screenshot(path=f'shots/page_{nm}.png');ck=ev("document.cookie")
+        c,g,e,ev=page();ev(f"(()=>{{{Q};save();enter('home');return 0}})()");time.sleep(.8);g.screenshot(path=f'shots/home_{nm}.png');want=ev(ST);code=ev("codeEnc()");full=ev("fullEnc()");x,y=ev("btns()[0].slice(1,3)");g.touchscreen.tap(x,y);time.sleep(2.4);s=ev("scene");g.screenshot(path=f'shots/page_{nm}.png');ck=ev("document.cookie")
         ok=s=='card' and ck=='zoey='+code+'.'+full;print(nm,'card opens from home, cookie holds the code','ok' if ok else ('NO',s,ck));ok or bad.append(nm+' open')
         # every other place is gone, only the cookie is left
         cs=c.cookies();c.close()

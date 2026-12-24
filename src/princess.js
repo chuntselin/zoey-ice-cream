@@ -127,15 +127,20 @@ SCN.dress={song:'lav',init(lv){lv=lv>=0?lv:0;const b=WEAR[isl(lv)]?isl(lv):0,S2=
   if(!w.done){const card=(x,y,a,b,on,z,bg,f)=>at(x,y,z,()=>{rr(-a*.47,-b*.5+6,a*.94,b,30*s,'rgba(140,60,90,.25)');rr(-a*.47,-b*.5,a*.94,b,30*s,on?'#fff3c4':'#fffaf4');st(on?'#f0a030':INK,on?7:3.5);f(a,b,bg)});
    G.T.forEach(([x,y,a,b],i)=>{const on=w.i===i,tn=Math.floor(T/1.7)%w.S.length===i&&!w.st,z=(on?1.08:tn?1.05:1)*back(cl((w.st?1:w.t-.3-i*.15)*2.4));card(x,y,a,b,on,z,0,()=>{el(0,b*.04,a*.4,min(a*.4,b*.4),['#ffe0ea','#e0f0ff','#fff0cc'][i]);setIcon(setsOf(w.isl)[w.S[i]],0,b*.02,min(b*.86,a*1.24))})});
    const[x,y,a,b]=G.K;card(x,y,a,b,w.i===-1,(w.i===-1?1.08:1)*back(cl((w.st?1:w.t-.9)*2.4)),0,()=>{if(w.was)setIcon(w.was,0,0,b*.9);else wearIcon('d','day',0,b*.03,b*.84)})}}};
-/* ---- 衣櫃：想穿什麼就穿什麼 ---- */
-SCN.closet={song:'lav',init(){const o=PX.o&&Object.keys(WEAR).find(b=>WEAR[b].d.includes(PX.o.d)),w=Object.keys(PX.own).filter(b=>(PX.own[b]||[]).length);D={t:0,tw:9,b:o!==undefined?+o:w.length?+w[w.length-1]:0};later(.6,()=>say('今天想穿哪一件？'))},
+/* ---- 衣櫃：想穿什麼就穿什麼。一頁三套，格子才夠大；台灣島有六套，分兩頁 ---- */
+SCN.closet={song:'lav',init(){const o=PX.o&&Object.keys(WEAR).find(b=>WEAR[b].d.includes(PX.o.d)),w=Object.keys(PX.own).filter(b=>(PX.own[b]||[]).length);D={t:0,tw:9,b:o?+o:w.length?+w[w.length-1]:0,h:0};if(o)D.h=Math.floor(WEAR[o].d.indexOf(PX.o.d)/3);later(.6,()=>say('今天想穿哪一件？'))},
  N:()=>Math.ceil(LEVELS.length/5),
- items(){const R={d:[['day',1]],c:[],w:[]},own=PX.own[D.b]||[];setsOf(D.b).forEach((q,i)=>{for(const K of'dcw')R[K].push([q[K],own.includes(i)?1:0])});return R},
- geo(){const G=SCN.dress.geo(),R=SCN.closet.items(),A=[],big=R.c.length>3,x0=port?W*.05:W*.52,x1=port?W*.95:W*.965,sh=stH(),y0=port?H*.645:H*.235,y1=H-sh-H*(port?.02:.045),tot=y1-y0,per=[4,big?6:3,big?6:3],fr=big?[.27,.21,.25]:[.46,.24,.3];let y=y0;'dcw'.split('').forEach((K,r)=>{const n=per[r],h=tot*fr[r]*.97,cw=(x1-x0)/n;R[K].forEach(([id,own],i)=>A.push([K,id,x0+cw*(i%n+.5),y+h*(Math.floor(i/n)+.5),min(cw*.93,h*(r?1.7:1.3)),h*.95,own]));y+=h*Math.ceil(R[K].length/n)+tot*.012});return{...G,A,y0,y1:y,x0,x1}},
+ items(){const R={d:[['day',1]],c:[],w:[]},own=PX.own[D.b]||[];setsOf(D.b).slice(D.h*3,D.h*3+3).forEach((q,i)=>{for(const K of'dcw')R[K].push([q[K],own.includes(D.h*3+i)?1:0])});return R},
+ /* 島名兩邊的大箭頭：上一頁、下一頁 */
+ arrow(k){const G=SCN.dress.geo(),x0=port?W*.05:W*.52,x1=port?W*.95:W*.965,r=max(32,min(W,H)*.062);return[k?x1-r:x0+r,port?H*.578-34*G.s:H*.13,r]},
+ more:k=>k?D.b<SCN.closet.N()-1||(D.h+1)*3<setsOf(D.b).length:D.b>0||D.h>0,
+ turn(k){if(!SCN.closet.more(k))return;if(k){if((D.h+1)*3<setsOf(D.b).length)D.h++;else{D.b++;D.h=0}}else if(D.h)D.h--;else{D.b--;D.h=Math.max(0,Math.ceil(setsOf(D.b).length/3)-1)}S.pop()},
+ geo(){const G=SCN.dress.geo(),R=SCN.closet.items(),A=[],x0=port?W*.05:W*.52,x1=port?W*.95:W*.965,sh=stH(),y0=port?H*.578:H*.235,y1=H-sh-H*(port?.02:.045),tot=y1-y0,per=[4,3,3],fr=[.4,.28,.32];let y=y0;'dcw'.split('').forEach((K,r)=>{const n=per[r],h=tot*fr[r]*.97,cw=(x1-x0)/n;R[K].forEach(([id,own],i)=>A.push([K,id,x0+cw*(i%n+.5),y+h*(Math.floor(i/n)+.5),min(cw*.93,h*(r?1.7:1.3)),h*.95,own]));y+=h*Math.ceil(R[K].length/n)+tot*.012});/* 直向：鏡子往上移，格子才夠高 */return{...G,my:G.my-(port?H*.062:0),A,y0,y1:y,x0,x1}},
  upd(dt){D.t+=dt;D.tw+=dt;if(PX.o&&rnd()<dt*3){const G=SCN.dress.geo();ps.push({x:G.mx+(rnd()-.5)*260*G.ms,y:G.my-rnd()*330*G.ms,vx:0,vy:-24,g:0,l:1.3,m:1.3,s:6+rnd()*6,c:WD[PX.o.w].c[0],k:WD[PX.o.w].k,r:rnd()*7})}},
- page(b){b=cl(b,0,SCN.closet.N()-1);if(b!==D.b){D.b=b;S.tick()}},
- down(){D.strip=0;if(ptr.y>H-stH()){D.strip=1;SCN.closet.page(Math.floor(ptr.x/(W/SCN.closet.N())));return}const G=SCN.closet.geo();if(Math.hypot(ptr.x-G.mx,ptr.y-(G.my-150*G.ms))<150*G.ms){D.tw=0;S.yay();en('sopretty');magic(ptr.x,ptr.y,10);return}let b=null;for(const q of G.A)if(abs(ptr.x-q[2])<q[4]*.5&&abs(ptr.y-q[3])<q[5]*.54)b=q;if(!b||!GI)return;const[K,id,,,,,own]=b;if(!own){S.wob();D.no=id;D.nt=T;en('findit');return}PX.chg=1;if(id==='day'){PX.o=null;en('daily')}else{const q=setsOf(D.b).find(z=>z[K]===id);PX.o=PX.o||{...q};PX.o[K]=id;en((K==='d'?DR:K==='c'?CR:WD)[id].en)}S.pop();D.pt=T;save();puff(G.mx,G.my-170*G.ms,20,['#ffd34d','#ff9db4','#fff'],{v:330,g:80,l:1,s:9,k:'star'})},
- move(){if(D.strip)SCN.closet.page(Math.floor(ptr.x/(W/SCN.closet.N())))},
+ page(b){b=cl(b,0,SCN.closet.N()-1);if(b!==D.b){D.b=b;D.h=0}},
+ down(){D.strip=0;if(ptr.y>H-stH()-8){D.strip=1;return stDown()}for(const k of[0,1]){const[x,y,r]=SCN.closet.arrow(k);if(SCN.closet.more(k)&&Math.hypot(ptr.x-x,ptr.y-y)<r*1.4)return SCN.closet.turn(k)}const G=SCN.closet.geo();if(Math.hypot(ptr.x-G.mx,ptr.y-(G.my-150*G.ms))<150*G.ms){D.tw=0;S.yay();en('sopretty');magic(ptr.x,ptr.y,10);return}/* 點在格子中間的縫，算最近的那一格 */let b=null,bd=1e9;if(ptr.x>G.x0-14&&ptr.x<G.x1+14&&ptr.y>G.y0-12&&ptr.y<G.y1+12)for(const q of G.A){const d=max(abs(ptr.x-q[2])/q[4],abs(ptr.y-q[3])/q[5]);if(d<bd){bd=d;b=q}}if(!b||!GI)return;const[K,id,,,,,own]=b;if(!own){S.wob();D.no=id;D.nt=T;en('findit');return}PX.chg=1;if(id==='day'){PX.o=null;en('daily')}else{const q=setsOf(D.b).find(z=>z[K]===id);PX.o=PX.o||{...q};PX.o[K]=id;en((K==='d'?DR:K==='c'?CR:WD)[id].en)}S.pop();D.pt=T;save();puff(G.mx,G.my-170*G.ms,20,['#ffd34d','#ff9db4','#fff'],{v:330,g:80,l:1,s:9,k:'star'})},
+ move(){if(D.strip)stMove()},
+ up(){if(D.strip){D.strip=0;const b=stUp();if(b!==null)SCN.closet.page(b)}},
  hint(P){return D.t>22?homeBtnHint(P):null},
  draw(){const G=SCN.closet.geo(),{s,ms,mx,my}=G,I=ISLE[D.b];boudoir(s,mx,my,ms);rr(G.x0-14*s,G.y0-16*s,G.x1-G.x0+28*s,G.y1-G.y0+26*s,24*s,'#d99a6e');st(INK,4);rr(G.x0-4*s,G.y0-6*s,G.x1-G.x0+8*s,G.y1-G.y0+6*s,16*s,'#fbe3cc');st(INK,2.5);
   for(const[K,id,x,y,a,b,own]of G.A){const on=id==='day'?!PX.o:PX.o&&PX.o[K]===id,h=K==='d'?min(b*.9,a*(id==='day'?.82:1.3)):K==='w'?b*.8:min(b*.82,a*.62);rr(x-a/2,y-b/2,a,b,18*s,!own?'#f1dfd2':on?'#fff0b8':'#fffaf4');st(!own?'rgba(110,60,40,.25)':on?'#f0a030':'rgba(110,60,40,.55)',on?6:2.5);
@@ -143,6 +148,7 @@ SCN.closet={song:'lav',init(){const o=PX.o&&Object.keys(WEAR).find(b=>WEAR[b].d.
   zoey(mx,my,ms*1.02,D.tw<1.5?{tw:ez(D.tw/1.5)*PI*4,...(PX.o?{}:{tw:undefined,cheer:1,happy:1})}:{cheer:true,happy:T%4<2.4||T-(D.pt||-9)<1.4});
   /* 島名牌＋底部小島列：一座島一頁 */
   at((G.x0+G.x1)/2,port?G.y0-34*s:H*.13,s*(port?.72:1),()=>{g.font='36px Huninn,"PingFang TC",sans-serif';g.textAlign='center';g.textBaseline='middle';const t=I.name,tw=g.measureText(t).width+124;rr(-tw/2,-31,tw,62,28,'#fffaf0');st(INK,3.4);g.drawImage(isleIcon(D.b),-tw/2+8,-27,54,54);g.fillStyle='#8f4637';g.fillText(t,24,2)});
+  for(const k of[0,1])if(SCN.closet.more(k)){const[x,y,r]=SCN.closet.arrow(k);bigArrow(x,y,r,k)}
   isleStrip(D.b,b=>(PX.own[b]||[]).length>0)}};
 /* ---- 公主舞會 ---- */
 PAL.gala={night:1,sky:['#2a1f5e','#6a3f8f','#e88aa5'],far:'#4a3278',mid:'#8a5a9f',gr:'#e8b4a0',top:'#f7d3b8'};DECO.gala=DECO.market;

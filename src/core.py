@@ -281,4 +281,45 @@ try{const h=/[?#&]s=([\\w-]+)/.exec(location.search+location.hash);if(h&&localSt
 const nextLv=()=>""")
 r("s.src='v'+String(b).padStart(2,'0')+'.js';","s.src=U('v'+String(b).padStart(2,'0')+'.js');")
 r("'use strict';\n{\n","'use strict';\n{\n/* 獨立網站版在檔名後面加內容指紋，改版時只重抓有變的檔案 */\nconst U=f=>f+(window.HV&&HV[f]?'?'+HV[f]:'');\n")
+# ---------- v111: small hands, whole sentences, never stuck ----------
+r("function en(k,gap=1.4){zhStop();say.n=(say.n||0)+1;if(!ac||mute||!k||(k===enL&&T-enT<gap))return;","""/* 說話排隊：旁白會講完，不會被下一次點擊切掉。旁白進行中點到的英文只留最後一個，講完再說；
+ 新旁白等前一句講完（還剩太久才切掉），同時只留最新的一句 */
+const SQ={end:0,zh:null,zt:0,en:null,et:0,load:0},acT=()=>ac?ac.currentTime:0;
+function en(k,gap=1.4){if(!ac||mute||!k||(k===enL&&T-enT<gap))return;if(SQ.zh||SQ.load||acT()<SQ.end){SQ.en=k;SQ.et=T;return}enNow(k)}
+function speechTick(){if(!ac||mute){SQ.zh=SQ.en=null;return}if(SQ.load)return;const c=acT();
+ if(SQ.zh){if(T-SQ.zt>4){SQ.zh=null;return}if(SQ.end-c>1.8){zhStop();SQ.end=0}if(c<SQ.end||(en.end||0)>T)return;const t=SQ.zh;SQ.zh=null;SQ.load=1;
+  zhBuf(t).then(b=>{SQ.load=0;if(mute)return;if(!b){if(window.__vall)(window.__miss=window.__miss||[]).push(t);return}const o=ac.createBufferSource(),q=ac.createGain();o.buffer=b;q.gain.value=1.25;o.connect(q).connect(mg);o.start();zhSrc=o;SQ.end=acT()+b.duration+.1;duck(b.duration)}).catch(()=>{SQ.load=0});return}
+ if(SQ.en&&c>=SQ.end){const k=SQ.en;SQ.en=null;if(T-SQ.et<2.6)enNow(k)}}
+function enNow(k){""")
+i=s.index("function say(t){zhStop();");j=s.index("document.addEventListener('visibilitychange'",i)
+s=s[:i]+"function say(t){if(mute||!ac)return;SQ.zh=t;SQ.zt=T}\n"+s[j:]
+r("if(en.w===k&&T-t0<.8)en(k)","if(en.w===k&&T-t0<.8)en(k,0)")
+r("{const k=btnDraw.on;btnDraw.on=null;if(!tr&&btnHit()===k)btnGo(k);return}","{const k=btnDraw.on,hit=btnHit()===k;btnDraw.on=null;if(!tr&&hit)btnGo(k);return}")
+# on a narrow phone the thought bubble makes room for the bigger buttons
+r("L.bub=[W*.47,H*.1,min(W/390,H/800)]","L.bub=[W*(W<500?.55:.47),H*.1,min(W/390,H/800)]")
+# pouring: the stream ends on the liquid or on the food, not at one fixed height behind it
+r("const h=m.held;if(h&&h.k==='jug'&&h.r<-.85){const y0=Y-spoutY()*u,y1=k==='batter'?","const h=m.held;if(h&&h.k==='jug'&&h.r<-.85){const fy=k==='batter'?undefined:FALL[m.L.type],y0=Y-spoutY()*u,y1=fy!==undefined?Y+max(16-spoutY(),typeof fy==='function'?fy(p):fy)*u:k==='batter'?")
+r("const spoutY=()=>","""/* 倒下去的那一道落在哪裡（冰品座標）：杯子落在液面，實心的落在表面 */
+const nL=a=>(a||[]).length,lvl=(a,b)=>p=>mix(a,b,p.hot||0),FALL={soda:lvl(130,-36),date:lvl(130,-56),float:lvl(130,-56),mint:lvl(130,-62),bagt:lvl(110,-58),slidec:lvl(130,-70),milkb:p=>min(p.mk?40:124,mix(126,-70,p.hot||0)),lassi:p=>p.hot?mix(60,-62,p.hot):p.yg?40:120,slush:-80,trif:-14,
+ rock:p=>84-46*nL(p.lr),aur:p=>nL(p.lr)?128-58*nL(p.lr):120,jelly:p=>nL(p.lr)?190-62*nL(p.lr):166,mum:p=>nL(p.lr)?102-112*nL(p.lr):88,sandg:p=>121-46*nL(p.sd),pav2:p=>nL(p.lr)?-6:70,tailc:48,fishp:-6,
+ chur:-126,fanp:-50,crep:60,eclair:-36,coins:45,lotus:-52,cotton:52,soft:p=>p.sw3?p.sw3.length>2?-152:[-10,-70,-112][p.sw3.length]:-10,carpet:8,coil:p=>nL(p.cl3)?86-60*nL(p.cl3):78,holi:-86,poncho:-97,corni:-119,picar:-46,butt:-50,cake100:-80};
+const spoutY=()=>""")
+# several fingers or a palm on the screen
+i=s.index("cv.addEventListener('pointerdown',e=>{");j=s.index("for(const n of['touchstart','touchmove'",i)
+s=s[:i]+"""/* 好幾根手指（或手掌）一起放在螢幕上：正在拖的那一根不會被打斷；它停住時，新點的或另一根在動的手指才接手 */
+const PT=new Map(),busy=()=>ptr.down&&PT.has(ptr.id)&&ptr.mv>12&&T-(ptr.lm||-9)<.35;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,e.clientY]);if(busy())return;if(ptr.down)up();down(e.clientX,e.clientY,e.pointerId)});
+cv.addEventListener('pointermove',e=>{const q=PT.get(e.pointerId);if(!q||ptr.down&&e.pointerId===ptr.id){if(!ptr.down||e.pointerId===ptr.id)move(e.clientX,e.clientY);if(q){q[0]=e.clientX;q[1]=e.clientY}return}
+ if(Math.hypot(e.clientX-q[0],e.clientY-q[1])>24&&!busy()&&(!ptr.down||T-(ptr.lm||-9)>.35)){q[0]=e.clientX;q[1]=e.clientY;if(ptr.down)up();down(e.clientX,e.clientY,e.pointerId)}});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{PT.delete(e.pointerId);if(e.pointerId===ptr.id)up()});
+"""+s[j:]
+r("ptr.x=x;ptr.y=y;ptr.t=0;if(!ptr.down)return;ptr.mv+=d;","ptr.x=x;ptr.y=y;ptr.t=0;if(!ptr.down)return;ptr.mv+=d;if(d>1)ptr.lm=T;")
+r("Object.assign(ptr,{x,y,down:true,","Object.assign(ptr,{x,y,down:true,lm:T,")
+# a mistake in one picture must not freeze the game: keep drawing, and go home if it keeps failing
+r("function frame(ms){const dt=","""function frame(ms){requestAnimationFrame(frame);try{frame1(ms);oops.n=0}catch(e){oops(e)}}
+/* 畫面出錯也不會卡住：先把畫布重設再畫，連續出錯就存檔回首頁，還是不行就重新載入一次 */
+function oops(e){console.error(e);oops.n=(oops.n||0)+1;g=main;size();ps=[];if(oops.n<9)return;oops.n=0;oops.k=(oops.k||0)+1;tr=null;speakQ=[];held=null;btnDraw.on=null;ptr.down=false;try{SV.cur=null;save()}catch(x){}try{if(oops.k>3&&!sessionStorage.getItem('zoey.r')){sessionStorage.setItem('zoey.r',1);location.reload();return}}catch(x){}try{enter('home')}catch(x){}}
+function frame1(ms){speechTick();const dt=""")
+r(" requestAnimationFrame(frame)}\n","}\n")
+r("window.__g={spd(n){SPD=n},","window.__g={spd(n){SPD=n},btns:()=>btns(),")
 open('base.html','w').write(s);print(len(s))
