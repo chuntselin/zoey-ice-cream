@@ -351,10 +351,10 @@ const pc=(f,x,y,s,r,v=0)=>{const q=pcSprite(f)[v%3];g.save();g.translate(x,y);g.
 function shaker(k){rr(-26,-100,52,78,12,'#dff1ee');st();g.save();rr(-24,-98,48,60,10);g.clip();for(let i=0;i<26;i++)el(-20+sr(i)*40,-92+sr(i+40)*52,4,4,TOP[k][i%TOP[k].length]);g.restore();rr(-30,-30,60,26,10,'#f2867c');st();for(let i=-2;i<3;i++)el(i*9,-8,2.2,2.2,INK);rr(-26,-108,52,12,5,'#fff6e6');st()}
 
 /* ========== 冰品：五種外形共用同一塊「作品畫布」 ========== */
-const PW=240,PH=350,PATH={pop:new Path2D(),ice:new Path2D('M-96 62C-92 10-60-40-36-78Q0-135 36-78C60-40 92 10 96 62Z'),cone:new Path2D('M-76 42C-84 0-50-70-6-118Q4-124 10-112C52-70 84 0 76 42Z'),cake:new Path2D()};
+const PW=340,PH=430,PATH={pop:new Path2D(),ice:new Path2D('M-96 62C-92 10-60-40-36-78Q0-135 36-78C60-40 92 10 96 62Z'),cone:new Path2D('M-76 42C-84 0-50-70-6-118Q4-124 10-112C52-70 84 0 76 42Z'),cake:new Path2D()};
 PATH.pop.roundRect(-85,-125,170,250,[85,85,26,26]);PATH.cake.roundRect(-88,-88,176,166,34);PATH.snow=PATH.gel=PATH.lem=PATH.ice;PATH.bri=PATH.cake;PATH.tar=new Path2D();PATH.tar.arc(0,-6,80,0,7);PATH.giant=PATH.tar;PATH.tall=new Path2D('M-46 62C-70 20-56-70-28-128Q0-162 28-128C56-70 70 20 46 62Z');PATH.stripe=new Path2D('M0 92C-150-6-92-124-46-116C-18-112-6-94 0-76C6-94 18-112 46-116C92-124 150-6 0 92Z');PATH.sun=new Path2D();PATH.sun.arc(0,0,72,0,7);PATH.melon=PATH.ice;PATH.aff=new Path2D('M-66-46C-62-128 62-128 66-46L52 70L-52 70Z');
 const MOLD=t=>['pop','ice','snow','lem'].includes(t),need=k=>cur()&&cur()[2]?cur()[2]:k==='scoop'?({tar:1,melon:3}[D.L.type]||2):{wafer:1,stack:5,petal:6,toss:4}[k]||3;
-const mk=()=>{const c=document.createElement('canvas');c.width=PW*2;c.height=PH*2;c.getContext('2d').setTransform(2,0,0,2,PW,350);return c},hitX=document.createElement('canvas').getContext('2d');
+const mk=()=>{const c=document.createElement('canvas');c.width=PW*2;c.height=PH*2;c.getContext('2d').setTransform(2,0,0,2,PW,PH);return c},hitX=document.createElement('canvas').getContext('2d');
 const newPop=t=>({type:t,layers:t==='ice'?[{f:'water',h:1}]:t==='lem'?[{f:'lemon',h:0}]:[],balls:[],tops:[],sf:null,grow:0,lid:0,D:mk(),C:mk(),amp:0,fz:0,bites:[]});
 const inside=(p,x,y)=>hitX.isPointInPath(PATH[p.type],x,y),fillOf=p=>p.layers.reduce((s,l)=>s+l.h,0);
 const domF=p=>p.layers.reduce((a,l)=>!a||l.h>a.h?l:a,null)?.f||'milk',mainF=p=>DISH[p.type]&&DISH[p.type].main?DISH[p.type].main(p):p.type==='ice'?p.sf||'milk':p.type==='aff'?p.hf||'choco':p.type==='giant'?p.sf||'blue':p.type==='stripe'?p.tops[0]||'berry':p.type==='sun'?p.pf||'mango':p.balls.length||['cake','gel','tar','bri','tall','melon'].includes(p.type)?p.balls[0]||'milk':domF(p);
@@ -400,7 +400,8 @@ function grain(p,k,x,y,i=Math.floor(rnd()*99)){const o=g,c=TOP[k][i%TOP[k].lengt
 function coat(p,k){const o=g;g=p.D.getContext('2d');pa(FL[k].c,()=>{g.moveTo(-92,-132);g.lineTo(-92,-34);for(let i=0;i<6;i++){const x=-92+i*31;g.quadraticCurveTo(x+4,-8+sr(i)*30,x+15,-12+sr(i)*30);g.quadraticCurveTo(x+26,-14+sr(i)*26,x+31,-36)}g.lineTo(92,-132);g.closePath()});g.globalAlpha=.3;rr(-30,-86,11,46,6,'#fff');g.globalAlpha=1;g=o}
 function zigAt(q){return[sin(q*PI*5)*66,-92+q*(D&&D.pop&&D.pop.type!=='pop'?135:170)]}
 function zig(p,k){let a=zigAt(0);for(let q=.02;q<=1;q+=.02){const b=zigAt(q);dab(p,k,a[0],a[1],b[0],b[1]);a=b}}
-const GOALS=[],goal=i=>GOALS[i]||(GOALS[i]=goalOf(LEVELS[i]));
+/* 完成的冰品要用兩塊大畫布，只留最近用到的四種，其他的馬上把記憶體還回去；整張地圖看過一遍也不會越積越多 */
+const GOALS=new Map(),goal=i=>{let p=GOALS.get(i);if(p)GOALS.delete(i);else p=goalOf(LEVELS[i]);GOALS.set(i,p);if(GOALS.size>4){const[k,q]=GOALS.entries().next().value;GOALS.delete(k);for(const c of[q.D,q.C])c.width=c.height=0}return p};
 function goalOf(l){const p=newPop(l.type);p.fz=p.grow=1;for(const[k,o,nn]of l.steps){const f=o&&(o.includes(l.fav)?l.fav:o[0]);if(MACH[k]&&MACH[k].goal)MACH[k].goal(p);if(k==='layerr'||k==='layerj'){p.lr=[];for(let i=0;i<(nn||4);i++)p.lr.push(i?o[i%o.length]:f)}if(k==='dipch')p.dc=[f,o[1],o[2]];if(LAND[k])for(let i=0;i<(nn||3);i++)LAND[k](p,{f:i%2&&o[1]&&k!=='scoop'?o[1]:f,n:i},{});if(k==='pour')p.layers=[{f,h:1}];if(k==='scoop')p.balls=l.type==='tar'?[f]:l.type==='melon'?[f,o[1],f]:[f,f];if(k==='stack')p.balls=[f,o[1],f,o[2],f];if(k==='stamp')p.cut=1;if(k==='petal'){p.pf=f;p.pet=12}if(k==='carve')p.carv=1;if(k==='wafer')p.wafer=f;if(k==='roll')p.roll=1;if(k==='hot'){p.hot=1;p.hf=f}if(k==='cream')p.cream=1;if(k==='squeeze')p.layers[0].h=1;if(k==='press')p.lid=1;if(k==='top')p.tops=[...o];if(k==='dip')coat(p,f);if(k==='sauce'){p.sf=f;zig(p,f)}
  if(k==='shake')for(let i=0;i<46;i++){const x=-85+sr(i)*170,y=-112+sr(i+50)*(DISH[l.type]&&DISH[l.type].ty?DISH[l.type].ty:['cake','bri'].includes(l.type)?60:l.type==='aff'?90:215);if(inside(p,x,y))grain(p,f,x,y,i)}}return p}
 
@@ -1640,8 +1641,8 @@ const SETS={
  18:[['vanilla','#a9d67f','#fff3c4','#fff3c4','#ffe08a','#e3f5c9','r','flo',1,1],['baobab','#ffb36a','#7a4a34','#b9805a','#6cb765','#ffe0b8','t','leaf',.98,.15],['crabby','#6fcbd6','#ffd0c0','#ff6f5a','#ffd98a','#d5f3f7','p','dot',.98,.2]],
  19:[['penguin','#8fb4f2','#ffe9a8','#ffd34d','#8fb4f2','#e0ebff','t','snow',1,.15],['crystal','#7f9fe8','#e9f9ff','#bfeaff','#8fd3f5','#d5e2ff','p','snow',.98,.4],['comet','#3a3f8f','#ff9fc8','#9fe0ff','#ff9fc8','#a5aef0','r','star',1,.5]]};
 /* 花樣貼紙：放大、加描邊，給皇冠和魔法棒用 */
-const MOF={giraffe:face('gir',.3,2),zebra:face('zeb',.31,4)},ORN={},orn=id=>{if(ORN[id])return ORN[id];const mk=()=>{const c=document.createElement('canvas');c.width=c.height=168;return c},a=mk(),b=mk(),o=g;g=a.getContext('2d');g.translate(84,84);g.scale(2.7,2.7);(MOF[id]||MO[id])();const y=b.getContext('2d');for(let i=0;i<16;i++)y.drawImage(a,cos(i*PI/8)*6,sin(i*PI/8)*6);y.globalCompositeOperation='source-in';y.fillStyle=INK;y.fillRect(0,0,168,168);y.globalCompositeOperation='source-over';y.drawImage(a,0,0);g=o;return ORN[id]=b};
-const orD=(id,x,y,r,q=0)=>at(x,y,1,()=>g.drawImage(orn(id),-r*1.22,-r*1.22,r*2.44,r*2.44),q);
+const MOF={giraffe:face('gir',.3,2),zebra:face('zeb',.31,4)},ORN={},orn=id=>{if(ORN[id])return ORN[id];const mk=()=>{const c=document.createElement('canvas');c.width=c.height=168;return c},a=mk(),b=mk(),o=g;g=a.getContext('2d');g.translate(84,84);g.scale(2.45,2.45);(MOF[id]||MO[id])();const y=b.getContext('2d');for(let i=0;i<16;i++)y.drawImage(a,cos(i*PI/8)*5.45,sin(i*PI/8)*5.45);y.globalCompositeOperation='source-in';y.fillStyle=INK;y.fillRect(0,0,168,168);y.globalCompositeOperation='source-over';y.drawImage(a,0,0);g=o;return ORN[id]=b};
+const orD=(id,x,y,r,q=0)=>at(x,y,1,()=>g.drawImage(orn(id),-r*1.344,-r*1.344,r*2.688,r*2.688),q);
 const CROWN={
  p(id){pa(goldG(-46,10),()=>{g.moveTo(-50,2);g.lineTo(-58,-30);g.lineTo(-32,-15);g.lineTo(-24,-44);g.lineTo(0,-20);g.lineTo(24,-44);g.lineTo(32,-15);g.lineTo(58,-30);g.lineTo(50,2);g.quadraticCurveTo(0,16,-50,2)});st(INK,3);for(const[x,y,r]of[[-58,-36,12],[58,-36,12],[-24,-52,14],[24,-52,14]])orD(id,x,y,r,x*.004);orD(id,0,-20,22)},
  r(id,c){for(let i=0;i<9;i++){const a=-1.2+i*.3;for(const k of[-1,1])el(sin(a)*55+k*7,9-cos(a)*21,9,4.6,i%2?'#69b05f':'#8fcf7a',k*.5+a*.5)}for(const i of[0,4,1,3,2]){const a=(i-2)*.5;orD(id,sin(a)*56,2-cos(a)*24,i===2?22:18,a*.5)}},
@@ -1659,7 +1660,7 @@ const okSave=q=>q&&typeof q==='object'&&Number.isFinite(+q.done);
  1. 欄位只能增加，不能改名、改意思或刪掉；不認得的欄位原樣留著，退回舊版也不會掉
  2. 每個版本的存檔樣本放在 tests/saves，上線前每一份都要讀得回來
  3. 每次打開先把上次的存檔留一份（zoey.b0 最新，共三份；換版本時一定留），主存檔讀不到就用最新的備份 */
-const VER=107,SK='zoey.save',BK=['zoey.b0','zoey.b1','zoey.b2'];let XT={},XP={};
+const VER=108,SK='zoey.save',BK=['zoey.b0','zoey.b1','zoey.b2'];let XT={},XP={};
 const rdS=k=>{try{const q=JSON.parse(localStorage.getItem(k)||'null');return okSave(q)?q:null}catch(e){return null}};
 const keepX=q=>{for(const k in q)if(!(k in SV)&&k!=='px'&&k!=='ver')XT[k]=q[k];const o=outPx();if(q.px&&typeof q.px==='object')for(const k in q.px)if(!(k in o))XP[k]=q.px[k]};
 function bakup(q){try{const b=rdS(BK[0]),A=JSON.stringify(q);if(b&&(JSON.stringify(b)===A||(b.ver||0)===(q.ver||0)&&(q.ver||0)===VER&&(+q.t||0)-(+b.t||0)<144e5))return;for(let i=2;i>0;i--){const v=localStorage.getItem(BK[i-1]);if(v)localStorage.setItem(BK[i],v)}localStorage.setItem(BK[0],A)}catch(e){}}
@@ -1976,7 +1977,7 @@ SCN.corn={song:'farm',init(next){D={next,ph:'seed',h:[],c:Array(CW).fill(0),f:[]
 /* ========== 世界路線圖：選關、看冰品、看進度 ========== */
 const ICON={};
 /* 冰品小圖只畫一次就存起來，地圖捲動才順 */
-function goalIcon(i){if(ICON[i])return ICON[i];const c=document.createElement('canvas');c.width=200;c.height=260;const o=g;g=c.getContext('2d');g.setTransform(1,0,0,1,100,118);try{drawPop(goal(i),0,0,.62,0)}catch(e){}g=o;return ICON[i]=c}
+function goalIcon(i){if(ICON[i])return ICON[i];const c=document.createElement('canvas');c.width=200;c.height=290;const o=g;g=c.getContext('2d');g.setTransform(1,0,0,1,100,138);try{drawPop(goal(i),0,0,.62,0)}catch(e){}g=o;return ICON[i]=c}
 const dishName=l=>(l.want.split('，').slice(1).join('')||l.want).replace(/[！!]/g,'');
 function taiwanA(){pa('#7fb069',()=>{g.moveTo(-150,0);g.quadraticCurveTo(-90,140,0,160);g.quadraticCurveTo(90,140,150,0)});st();el(0,0,152,32,'#cfe0a0');st();for(let k=0;k<6;k++)pa('#7fb0c9',()=>{const y=-4-k*22,w=24-k*2;g.moveTo(-w*.7,y);g.lineTo(-w,y-22);g.lineTo(w,y-22);g.lineTo(w*.7,y)}),st(INK,2.4);ln([[0,-136],[0,-172]],INK,8);for(const[x,c]of[[-92,'#ee5b4c'],[-64,'#ffb13d'],[72,'#ee5b4c'],[100,'#ffb13d']]){ln([[x,0],[x,-64]],'#7a5640',5);el(x,-76,14,17,c);st()}}
 function italyA(){pa('#e8b06a',()=>{g.moveTo(-120,0);g.lineTo(0,200);g.lineTo(120,0);g.closePath()});st();blob(-64,-18,62,50,'#a5cf8a','#83b368');blob(64,-18,62,50,'#f7a0b2','#e07f94');blob(0,-46,70,56,'#fff6e6','#ecd6b4');at(20,-84,.9,()=>{for(let i=0;i<4;i++){rr(-20+i,-24-i*24,40-i*2,23,4,'#fffaf0');st(INK,2);for(let k=-1;k<2;k++)rr(k*11-3,-19-i*24,6,13,3,'#e2c9a0')}},.14)}
@@ -1999,7 +2000,7 @@ function btnHit(){for(const[k,x,y]of btns())if(Math.hypot(ptr.x-x,ptr.y-y)<btnR(
 function btnGo(k){if(k==='full'){goFull.w=1;S.bell();en('fullw');return}if(k==='card'){S.bell();en('cardw');go('card');return}/* 舞會或派對中途離開，寶石也算拿到 */if((['party','gem'].includes(scene)||scene==='gala'&&D.st==='open')&&D.isl>=0&&!PX.g.includes(D.isl))PX.g.push(D.isl);S.bell();en(k==='home'?'homew':'mapw');try{save()}catch(e){}go(k==='home'?'home':'map')}
 const pick=lv=>WEAR[isl(lv)]&&!PX.run[isl(lv)]?go(PX.t<2?'tale':'dress',lv):SV.cur&&SV.cur.lv===lv?go('make',lv):go('walk',lv);
 /* 地圖底部的小島快速列：點或拖就跳到那座島 */
-const ISLI={};function isleIcon(b){if(ISLI[b])return ISLI[b];const c=document.createElement('canvas');c.width=c.height=160;const o=g;g=c.getContext('2d');g.setTransform(.4,0,0,.4,80,92);try{ISLE[b].art()}catch(e){}g=o;return ISLI[b]=c}
+const ISLI={};function isleIcon(b){if(ISLI[b])return ISLI[b];const c=document.createElement('canvas');c.width=c.height=160;const o=g;g=c.getContext('2d');g.setTransform(.345,0,0,.345,80,87);try{ISLE[b].art()}catch(e){}g=o;return ISLI[b]=c}
 const mB=()=>Math.ceil(LEVELS.length/5),stH=()=>min(W/mB()*1.05,H*.095,74)+8,inStrip=()=>D.auto===undefined&&ptr.y>H-stH();
 const stGo=()=>{const b=cl(Math.floor(ptr.x/(W/mB())),0,mB()-1);if(b!==D.sb){D.sb=b;S.tick()}D.st2=b*SEG+(port?430:470)};
 /* 花園和衣櫃底下的小島列：現在這座島放大，有收集到東西的才亮 */
@@ -2035,7 +2036,7 @@ SCN.map={song:'twinkle',
   const seg=(i,on)=>{const a=NODE(i),b=NODE(i+1),n=(i%5===4)?16:9;for(let k=1;k<n;k++){const t=k/n,q=mXY(mix(a[0],b[0],t),mix(a[1],b[1],t)+sin(t*PI)*(i%2?-24:24));if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;el(q[0],q[1],8*u,8*u,INK);el(q[0],q[1],5.6*u,5.6*u,i%5===4?['#f0605a','#ff9f45','#ffd34d','#74c47a','#5a9be8','#a583d6'][k%6]:on?'#ffd34d':'#fff')}};for(let i=0;i<N-1;i++)seg(i,i<done);
   // 關卡點
   for(let i=0;i<N;i++){const q=mXY(...NODE(i));if(q[0]<-90*u||q[0]>W+90*u||q[1]<-110*u||q[1]>H+110*u)continue;const l=LEVELS[i],ok=i<=done,c=i===w.cur,z=c&&w.auto===undefined?1+sin(T*4)*.05:1;
-   at(q[0],q[1],u*z,()=>{if(c)el(0,0,74+sin(T*4)*5,74+sin(T*4)*5,'rgba(255,240,150,.55)');el(0,6,56,54,'rgba(90,50,30,.3)');el(0,0,56,54,ok?'#fffaf0':'#d5d0ca');st(INK,3.4);el(0,0,48,46,0);st(i<done?'#ffc531':ok?'#f2867c':'#b9b4ae',5);g.globalAlpha=ok?1:.22;g.drawImage(goalIcon(i),-33,-42,66,86);g.globalAlpha=1;
+   at(q[0],q[1],u*z,()=>{if(c)el(0,0,74+sin(T*4)*5,74+sin(T*4)*5,'rgba(255,240,150,.55)');el(0,6,56,54,'rgba(90,50,30,.3)');el(0,0,56,54,ok?'#fffaf0':'#d5d0ca');st(INK,3.4);el(0,0,48,46,0);st(i<done?'#ffc531':ok?'#f2867c':'#b9b4ae',5);g.globalAlpha=ok?1:.22;g.drawImage(goalIcon(i),-33,-48.6,66,95.7);g.globalAlpha=1;
     if(ok)at(-48,38,.34,()=>{g.translate(0,20);AN[l.a]({look:[0,0],blink:blinkOf(i)});if(PX.run[isl(i)]&&!PX.run[isl(i)].f[i%5])plaster(0,-196,1.9,1,-.3)});else{rr(-13,-6,26,22,6,'#8f8a84');st(INK,2.6);g.beginPath();g.arc(0,-6,9,PI,0);st(INK,5);el(0,4,3.4,3.4,'#fff')}
     if(i<done)for(let k=-1;k<2;k++)at(k*21,58-abs(k)*5,1,()=>{star(13,'#ffc531');st(INK,2)},k*.2);el(41,-38,16,16,ok?'#f2867c':'#a39e98');st(INK,2.6);g.fillStyle='#fff';g.font='19px ui-rounded,"SF Pro Rounded",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,41,-37)});
    const bonus=i%5===1?'bub':i%5===3?'corn':i%5===4?'ball':null;if(bonus&&i<N-1){const a=NODE(i),b=NODE(i+1),r=mXY(mix(a[0],b[0],.5),mix(a[1],b[1],.5)+(i%2?-66:66));at(r[0],r[1],u*.9,()=>{bonus==='bub'?(bubble(-8,4,17,0),bubble(13,-10,12,1),bubble(9,14,9,2)):bonus==='corn'?cornBox(0,16,.62,'plain',7):balloon(0,-10,.52,i)})}}
@@ -2361,7 +2362,7 @@ let TK={k:'',t:-9};
 function tkNow(){if(abs(T-TK.t)<.5&&TK.im)return TK;const k=codeEnc();if(k!==TK.k||!TK.im){const q=qrMake(CSITE+k),c=document.createElement('canvas'),z=8;c.width=c.height=(q.n+8)*z;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#000';for(let i=0;i<q.n;i++)for(let j=0;j<q.n;j++)if(q.M[i][j])x.fillRect((j+4)*z,(i+4)*z,z,z);const t=codeTxt(k).split('-');TK={k,im:c,n:q.n+8,L:t}}TK.t=T;return TK}
 const cFont=(n,b)=>{g.font=(b?'700 ':'')+n+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'},hFont=n=>{g.font=n+'px Huninn,"PingFang TC",sans-serif'};
 /* 畫 QR：格子對齊螢幕像素，縮小也不會糊 */
-function qrDraw(x,y,w){const k=tkNow(),d=min(devicePixelRatio||1,2),M=g.getTransform(),sc=M.a/d,z=max(1,Math.round(w*sc*d/k.n)),W2=z*k.n,X=Math.round(M.a*x+M.e-W2/2),Y=Math.round(M.d*y+M.f-W2/2);g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(k.im,X,Y,W2,W2);g.restore();return W2/d/sc}
+function qrDraw(x,y,w){const k=tkNow(),d=min(devicePixelRatio||1,2),M=g.getTransform(),sc=M.a/d,z=max(1,Math.floor(w*sc*d*1.06/k.n)),W2=z*k.n,X=Math.round(M.a*x+M.e-W2/2),Y=Math.round(M.d*y+M.f-W2/2);g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(k.im,X,Y,W2,W2);g.restore();return W2/d/sc}
 function codeRows(x,y,n,f,lh){const L=tkNow().L;cFont(f,1);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#5a3a2c';const R=[];for(let i=0;i<L.length;i+=n)R.push(L.slice(i,i+n).join('-')+(i+n<L.length?'-':''));R.forEach((t,i)=>g.fillText(t,x,y+i*lh));return R.length}
 /* 過關和拿到新衣服時，右上角貼一張小卡，截圖就留得住進度 */
 function ticket(){const r=btnR(),L=tkNow().L,n=Math.ceil(L.length/3),tx=(x,y,f1,f2,dy,mw)=>{hFont(f1);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#d9604f';g.fillText('過了 '+done+' 關',x,y);hFont(f2);g.fillStyle='#6b4636';g.fillText('寶石 '+PX.g.length+'  衣服 '+nWear(PX)+'  動物 '+PX.h.length,x,y+dy,mw)};g.save();
