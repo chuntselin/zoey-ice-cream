@@ -43,6 +43,10 @@ with sync_playwright() as p:
         ok('and back',ev("[D.b,D.h]")==[0,0],ev("[D.b,D.h]"));x,y,r=ev("SCN.closet.arrow(1)");dn(1,x,y);upp(1);time.sleep(.1);x,y=ev("SCN.closet.geo().A.find(a=>a[0]==='d'&&a[1]===setsOf(0)[4].d).slice(2,4)");dn(1,x,y);upp(1);time.sleep(.1);ok('fifth Taiwan dress can be chosen',ev("PX.o.d===setsOf(0)[4].d"),ev("PX.o.d"))
         ev("enter('closet')");time.sleep(.3);ok('closet opens on the page of the dress she wears',ev("[D.b,D.h]")==[0,1],ev("[D.b,D.h]"))
         ev("(()=>{PX.o=null;enter('closet');return 0})()");time.sleep(.3);ok('closet opens in day clothes',ev('scene')=='closet' and ev('D.h')==0);ev("(()=>{PX.o={...setsOf(0)[4]};return 0})()")
+        # map: the stars of this island are never behind the home button, at none of its five stops
+        ev("(()=>{done=39;PX=okPx({v:2,t:2,own:{7:[0]},rd:{7:1},run:{7:{w:1,f:[1,1,1,1,0],c:[1,0,0,0,0]}},lr:7,h:LEVELS.map((l,i)=>i).slice(0,39)});enter('map');return 0})()");Q=[]
+        for k in range(5):ev(f"(()=>{{roundSign.x0=9999;D.st2=undefined;D.v=0;D.sc=NODE({35+k})[0];return 0}})()");time.sleep(.15);Q.append(ev("(()=>{const h=btns()[0];return [roundSign.x0-h[1]-h[3],roundSign.y0,h[2]+h[3]]})()"))
+        ok('stars beside the home button, not behind it',all(a>=0 or y>=b or y<-60 for a,y,b in Q),Q)
         # sizes in millimetres on an iPad mini
         mm=lambda v:round(v/6.417,1);S={'home button touch':2*1.45*ev("btnR()"),'strip cell':ev("W/stN()"),'closet arrow touch':2*1.4*ev("SCN.closet.arrow(1)[2]"),'garden arrow touch':2*1.4*ev("SCN.garden.arrow(1)[2]")};print('   mm:',{k:mm(v) for k,v in S.items()},'smallest closet cell',ev("Math.min(...SCN.closet.geo().A.map(a=>Math.min(a[4],a[5])))/6.417"));ok('all at least 2 cm',all(mm(v)>=20 for v in S.values()),S);ok('closet cells at least 1.4 cm',ev("Math.min(...SCN.closet.geo().A.map(a=>Math.min(a[4],a[5])))/6.417")>13.9)
         # a scene that fails to draw: back home, progress kept, still running
