@@ -43,7 +43,7 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 
 ## 測試
 
-`saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`trx.py 0` 動物受傷時的動作。`L` 是橫向，`P` 是直向。
+`saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`trx.py 0` 動物受傷時的動作、`tclip.py` 圖有沒有被切邊。`L` 是橫向，`P` 是直向。
 
 ## 錄音
 

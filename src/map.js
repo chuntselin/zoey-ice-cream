@@ -1,7 +1,7 @@
 /* ========== 世界路線圖：選關、看冰品、看進度 ========== */
 const ICON={};
 /* 冰品小圖只畫一次就存起來，地圖捲動才順 */
-function goalIcon(i){if(ICON[i])return ICON[i];const c=document.createElement('canvas');c.width=200;c.height=260;const o=g;g=c.getContext('2d');g.setTransform(1,0,0,1,100,118);try{drawPop(goal(i),0,0,.62,0)}catch(e){}g=o;return ICON[i]=c}
+function goalIcon(i){if(ICON[i])return ICON[i];const c=document.createElement('canvas');c.width=200;c.height=290;const o=g;g=c.getContext('2d');g.setTransform(1,0,0,1,100,138);try{drawPop(goal(i),0,0,.62,0)}catch(e){}g=o;return ICON[i]=c}
 const dishName=l=>(l.want.split('，').slice(1).join('')||l.want).replace(/[！!]/g,'');
 function taiwanA(){pa('#7fb069',()=>{g.moveTo(-150,0);g.quadraticCurveTo(-90,140,0,160);g.quadraticCurveTo(90,140,150,0)});st();el(0,0,152,32,'#cfe0a0');st();for(let k=0;k<6;k++)pa('#7fb0c9',()=>{const y=-4-k*22,w=24-k*2;g.moveTo(-w*.7,y);g.lineTo(-w,y-22);g.lineTo(w,y-22);g.lineTo(w*.7,y)}),st(INK,2.4);ln([[0,-136],[0,-172]],INK,8);for(const[x,c]of[[-92,'#ee5b4c'],[-64,'#ffb13d'],[72,'#ee5b4c'],[100,'#ffb13d']]){ln([[x,0],[x,-64]],'#7a5640',5);el(x,-76,14,17,c);st()}}
 function italyA(){pa('#e8b06a',()=>{g.moveTo(-120,0);g.lineTo(0,200);g.lineTo(120,0);g.closePath()});st();blob(-64,-18,62,50,'#a5cf8a','#83b368');blob(64,-18,62,50,'#f7a0b2','#e07f94');blob(0,-46,70,56,'#fff6e6','#ecd6b4');at(20,-84,.9,()=>{for(let i=0;i<4;i++){rr(-20+i,-24-i*24,40-i*2,23,4,'#fffaf0');st(INK,2);for(let k=-1;k<2;k++)rr(k*11-3,-19-i*24,6,13,3,'#e2c9a0')}},.14)}
@@ -24,7 +24,7 @@ function btnHit(){for(const[k,x,y]of btns())if(Math.hypot(ptr.x-x,ptr.y-y)<btnR(
 function btnGo(k){if(k==='full'){goFull.w=1;S.bell();en('fullw');return}if(k==='card'){S.bell();en('cardw');go('card');return}/* 舞會或派對中途離開，寶石也算拿到 */if((['party','gem'].includes(scene)||scene==='gala'&&D.st==='open')&&D.isl>=0&&!PX.g.includes(D.isl))PX.g.push(D.isl);S.bell();en(k==='home'?'homew':'mapw');try{save()}catch(e){}go(k==='home'?'home':'map')}
 const pick=lv=>WEAR[isl(lv)]&&!PX.run[isl(lv)]?go(PX.t<2?'tale':'dress',lv):SV.cur&&SV.cur.lv===lv?go('make',lv):go('walk',lv);
 /* 地圖底部的小島快速列：點或拖就跳到那座島 */
-const ISLI={};function isleIcon(b){if(ISLI[b])return ISLI[b];const c=document.createElement('canvas');c.width=c.height=160;const o=g;g=c.getContext('2d');g.setTransform(.4,0,0,.4,80,92);try{ISLE[b].art()}catch(e){}g=o;return ISLI[b]=c}
+const ISLI={};function isleIcon(b){if(ISLI[b])return ISLI[b];const c=document.createElement('canvas');c.width=c.height=160;const o=g;g=c.getContext('2d');g.setTransform(.345,0,0,.345,80,87);try{ISLE[b].art()}catch(e){}g=o;return ISLI[b]=c}
 const mB=()=>Math.ceil(LEVELS.length/5),stH=()=>min(W/mB()*1.05,H*.095,74)+8,inStrip=()=>D.auto===undefined&&ptr.y>H-stH();
 const stGo=()=>{const b=cl(Math.floor(ptr.x/(W/mB())),0,mB()-1);if(b!==D.sb){D.sb=b;S.tick()}D.st2=b*SEG+(port?430:470)};
 /* 花園和衣櫃底下的小島列：現在這座島放大，有收集到東西的才亮 */
@@ -60,7 +60,7 @@ SCN.map={song:'twinkle',
   const seg=(i,on)=>{const a=NODE(i),b=NODE(i+1),n=(i%5===4)?16:9;for(let k=1;k<n;k++){const t=k/n,q=mXY(mix(a[0],b[0],t),mix(a[1],b[1],t)+sin(t*PI)*(i%2?-24:24));if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;el(q[0],q[1],8*u,8*u,INK);el(q[0],q[1],5.6*u,5.6*u,i%5===4?['#f0605a','#ff9f45','#ffd34d','#74c47a','#5a9be8','#a583d6'][k%6]:on?'#ffd34d':'#fff')}};for(let i=0;i<N-1;i++)seg(i,i<done);
   // 關卡點
   for(let i=0;i<N;i++){const q=mXY(...NODE(i));if(q[0]<-90*u||q[0]>W+90*u||q[1]<-110*u||q[1]>H+110*u)continue;const l=LEVELS[i],ok=i<=done,c=i===w.cur,z=c&&w.auto===undefined?1+sin(T*4)*.05:1;
-   at(q[0],q[1],u*z,()=>{if(c)el(0,0,74+sin(T*4)*5,74+sin(T*4)*5,'rgba(255,240,150,.55)');el(0,6,56,54,'rgba(90,50,30,.3)');el(0,0,56,54,ok?'#fffaf0':'#d5d0ca');st(INK,3.4);el(0,0,48,46,0);st(i<done?'#ffc531':ok?'#f2867c':'#b9b4ae',5);g.globalAlpha=ok?1:.22;g.drawImage(goalIcon(i),-33,-42,66,86);g.globalAlpha=1;
+   at(q[0],q[1],u*z,()=>{if(c)el(0,0,74+sin(T*4)*5,74+sin(T*4)*5,'rgba(255,240,150,.55)');el(0,6,56,54,'rgba(90,50,30,.3)');el(0,0,56,54,ok?'#fffaf0':'#d5d0ca');st(INK,3.4);el(0,0,48,46,0);st(i<done?'#ffc531':ok?'#f2867c':'#b9b4ae',5);g.globalAlpha=ok?1:.22;g.drawImage(goalIcon(i),-33,-48.6,66,95.7);g.globalAlpha=1;
     if(ok)at(-48,38,.34,()=>{g.translate(0,20);AN[l.a]({look:[0,0],blink:blinkOf(i)});if(PX.run[isl(i)]&&!PX.run[isl(i)].f[i%5])plaster(0,-196,1.9,1,-.3)});else{rr(-13,-6,26,22,6,'#8f8a84');st(INK,2.6);g.beginPath();g.arc(0,-6,9,PI,0);st(INK,5);el(0,4,3.4,3.4,'#fff')}
     if(i<done)for(let k=-1;k<2;k++)at(k*21,58-abs(k)*5,1,()=>{star(13,'#ffc531');st(INK,2)},k*.2);el(41,-38,16,16,ok?'#f2867c':'#a39e98');st(INK,2.6);g.fillStyle='#fff';g.font='19px ui-rounded,"SF Pro Rounded",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,41,-37)});
    const bonus=i%5===1?'bub':i%5===3?'corn':i%5===4?'ball':null;if(bonus&&i<N-1){const a=NODE(i),b=NODE(i+1),r=mXY(mix(a[0],b[0],.5),mix(a[1],b[1],.5)+(i%2?-66:66));at(r[0],r[1],u*.9,()=>{bonus==='bub'?(bubble(-8,4,17,0),bubble(13,-10,12,1),bubble(9,14,9,2)):bonus==='corn'?cornBox(0,16,.62,'plain',7):balloon(0,-10,.52,i)})}}

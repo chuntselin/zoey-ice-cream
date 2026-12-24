@@ -44,8 +44,12 @@ r("mainF=p=>","mainF=p=>DISH[p.type]&&DISH[p.type].main?DISH[p.type].main(p):")
 i=s.index("const goals=LEVELS.map(l=>{");j=s.index("return p});",i)
 g0=s[i+len("const goals=LEVELS.map(l=>{"):j]
 g0=g0.replace("for(const[k,o]of l.steps){const f=o&&(o.includes(l.fav)?l.fav:o[0]);","for(const[k,o,nn]of l.steps){const f=o&&(o.includes(l.fav)?l.fav:o[0]);if(MACH[k]&&MACH[k].goal)MACH[k].goal(p);if(k==='layerr'||k==='layerj'){p.lr=[];for(let i=0;i<(nn||4);i++)p.lr.push(i?o[i%o.length]:f)}if(k==='dipch')p.dc=[f,o[1],o[2]];if(LAND[k])for(let i=0;i<(nn||3);i++)LAND[k](p,{f:i%2&&o[1]&&k!=='scoop'?o[1]:f,n:i},{});")
-s=s[:i]+"const GOALS=[],goal=i=>GOALS[i]||(GOALS[i]=goalOf(LEVELS[i]));\nfunction goalOf(l){"+g0+"return p}"+s[j+len("return p});"):]
+s=s[:i]+"""/* 完成的冰品要用兩塊大畫布，只留最近用到的四種，其他的馬上把記憶體還回去；整張地圖看過一遍也不會越積越多 */
+const GOALS=new Map(),goal=i=>{let p=GOALS.get(i);if(p)GOALS.delete(i);else p=goalOf(LEVELS[i]);GOALS.set(i,p);if(GOALS.size>4){const[k,q]=GOALS.entries().next().value;GOALS.delete(k);for(const c of[q.D,q.C])c.width=c.height=0}return p};
+function goalOf(l){"""+g0+"return p}"+s[j+len("return p});"):]
 r("['cake','bri'].includes(l.type)?60:","DISH[l.type]&&DISH[l.type].ty?DISH[l.type].ty:['cake','bri'].includes(l.type)?60:")
+# the dessert canvas: wide and tall enough for the biggest one, or its edges are cut off (tclip.py checks all 100)
+r("const PW=240,PH=350,","const PW=340,PH=430,");r("setTransform(2,0,0,2,PW,350)","setTransform(2,0,0,2,PW,PH)")
 r("(['cake','bri'].includes(p.type)?70:","(DISH[p.type]&&DISH[p.type].ty?DISH[p.type].ty:['cake','bri'].includes(p.type)?70:")
 r("drawPop(goals[m.lv]","drawPop(goal(m.lv)");r("drawPop(goals[w.lv]","drawPop(goal(w.lv)")
 # toppings: popcorn sprinkles
