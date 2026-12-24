@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>小羽的冰淇淋車</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="小羽冰淇淋">
 <meta name="robots" content="noindex,nofollow">
 <link rel="apple-touch-icon" href="icon-180.png?8d3b8f60ce">
@@ -15,14 +15,20 @@
 <meta name="theme-color" content="#ffd9b0">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
-:root{color-scheme:light;--sat:env(safe-area-inset-top)}
+:root{color-scheme:light}
 html,body{height:100%;margin:0;background:#ffd9b0;overflow:hidden;overscroll-behavior:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;top:env(safe-area-inset-top);left:0;width:100%;height:calc(100% - env(safe-area-inset-top));display:block;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #grain{position:fixed;inset:0;pointer-events:none;opacity:.5}
+.rim{position:fixed;top:0;left:0;right:0;background-color:#b6aac8;pointer-events:none}
+#lid{height:env(safe-area-inset-top)}
+#edge{height:12px;z-index:2147483647;-webkit-background-clip:text;background-clip:text}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" role="application" aria-label="小羽的冰淇淋車。點一下或滑動來玩，也可以按空白鍵。"></canvas>
+<div id="lid" class="rim" aria-hidden="true"></div>
+<div id="edge" class="rim" aria-hidden="true"></div>
 <div id="grain" aria-hidden="true"></div>
 <script>window.HV={"art.js":"66a973af19","doc.js":"84a8144c63","gown.js":"5c2480ed62","v00.js":"84008703a2","v01.js":"b79008c015","v02.js":"1574fe2f46","v03.js":"eab4cf4052","v04.js":"4dc25bd2af","v05.js":"4310b7cbc9","v06.js":"913d86ccd7","v07.js":"1dae29e6b2","v08.js":"dc6286830f","v09.js":"d55c172927","v10.js":"cac1001c00","v11.js":"113d909ac8","v12.js":"25cca5a823","v13.js":"659d73a460","v14.js":"2c85079734","v15.js":"cb8a998218","v16.js":"7a873a48bf","v17.js":"1e733a5d0a","v18.js":"2ce45d3f8e","v19.js":"4a5fd1f430","v20.js":"9ca04907f5","v21.js":"324b447807"}</script>
 <script src="art.js?66a973af19"></script>
@@ -88,8 +94,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sin=Math.sin,cos=Math.cos,PI=Math.PI,abs=Math.abs,min=Math.min,max=Math.max,rnd=Math.random;
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sr=i=>{const x=sin(i*127.1+3.7)*43758.545;return x-Math.floor(x)};
 const back=t=>{const c=1.7;t=cl(t)-1;return t*t*((c+1)*t+c)+1},ez=t=>{t=cl(t);return t*t*(3-2*t)};
-let SAT=0; /* 上方被狀態列蓋住的高度，只有從主畫面圖示打開時才有 */
-function size(){const d=min(devicePixelRatio||1,2);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;SAT=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;cv.width=W*d;cv.height=H*d;main.setTransform(d,0,0,d,0,0);port=H>W}
+let SAT=0,cvY=0,rimT=1; /* SAT 上方被狀態列蓋住的高度；cvY 畫布從哪裡開始（主畫面圖示版從狀態列下面開始畫，所以 SAT 是 0） */
+function size(){const d=min(devicePixelRatio||1,2);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cvY=cv.offsetTop||0;rimT=performance.now()+300;SAT=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;cv.width=W*d;cv.height=H*d;main.setTransform(d,0,0,d,0,0);port=H>W}
 addEventListener('resize',size);for(const n of['orientationchange','pageshow'])addEventListener(n,()=>{setTimeout(size,120);setTimeout(size,700)});size();
 function el(x,y,rx,ry,f,r=0){g.beginPath();g.ellipse(x,y,max(rx,.01),max(ry,.01),r,0,7);if(f){g.fillStyle=f;g.fill()}}
 function rr(x,y,w,h,r,f){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}}
@@ -1674,7 +1680,7 @@ const okSave=q=>q&&typeof q==='object'&&Number.isFinite(+q.done);
  1. 欄位只能增加，不能改名、改意思或刪掉；不認得的欄位原樣留著，退回舊版也不會掉
  2. 每個版本的存檔樣本放在 tests/saves，上線前每一份都要讀得回來
  3. 每次打開先把上次的存檔留一份（zoey.b0 最新，共三份；換版本時一定留），主存檔讀不到就用最新的備份 */
-const VER=112,SK='zoey.save',BK=['zoey.b0','zoey.b1','zoey.b2'];let XT={},XP={};
+const VER=113,SK='zoey.save',BK=['zoey.b0','zoey.b1','zoey.b2'];let XT={},XP={};
 const rdS=k=>{try{const q=JSON.parse(localStorage.getItem(k)||'null');return okSave(q)?q:null}catch(e){return null}};
 const keepX=q=>{for(const k in q)if(!(k in SV)&&k!=='px'&&k!=='ver')XT[k]=q[k];const o=outPx();if(q.px&&typeof q.px==='object')for(const k in q.px)if(!(k in o))XP[k]=q.px[k]};
 function bakup(q){try{const b=rdS(BK[0]),A=JSON.stringify(q);if(b&&(JSON.stringify(b)===A||(b.ver||0)===(q.ver||0)&&(q.ver||0)===VER&&(+q.t||0)-(+b.t||0)<144e5))return;for(let i=2;i>0;i--){const v=localStorage.getItem(BK[i-1]);if(v)localStorage.setItem(BK[i],v)}localStorage.setItem(BK[0],A)}catch(e){}}
@@ -1694,7 +1700,7 @@ const goNext=()=>{const n=nextLv();SV.cur&&SV.cur.lv===n?go('make',n):go('walk',
 function keep(m){if(m.free)return;const st=m.L.steps,x=st.findIndex(q=>['sauce','shake','dip'].includes(q[0]));if(m.i<1||(x>=0&&m.i>x)||!st[m.i])return;const o={};for(const k in m.pop)if(k!=='D'&&k!=='C'&&k!=='bites'&&m.pop[k]!==undefined)o[k]=m.pop[k];SV.cur={lv:m.lv,i:m.i,p:JSON.parse(JSON.stringify(o))};save()}
 const later=(t,f)=>speakQ.push({t,f});
 function go(s,a){if(tr)return;tr={t:0,s,a,m:false};speakQ=[]}
-function enter(s,a){if((s==='walk'||s==='make')&&a>=0)vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}scene=s;if((s==='walk'||s==='make')&&a>=0)wearRun(a);held=null;fish=[];idle=0;ps=[];ptr.down=false;(SCN[s]?SCN[s].init:INIT[s])(a)}
+function enter(s,a){if((s==='walk'||s==='make')&&a>=0)vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}rimT=performance.now()+400;scene=s;if((s==='walk'||s==='make')&&a>=0)wearRun(a);held=null;fish=[];idle=0;ps=[];ptr.down=false;(SCN[s]?SCN[s].init:INIT[s])(a)}
 const NEXT='月亮',NEXTART=moonA;
 const INIT={
  home(){D={st:0,fr:pickFr(),fx:{}};later(.9,()=>{if(ballOf()>=0)say('城堡亮起來了！來跳舞！');else if(fullWait())say('動物們在等小羽醫生！')})},
@@ -2562,10 +2568,10 @@ function move(x,y){const dx=x-ptr.x,dy=y-ptr.y,d=Math.hypot(dx,dy);ptr.x=x;ptr.y
  if(scene==='walk'&&dx>0&&D.st==='go')D.v=min(620,D.v+dx*1.6);if(scene==='make'||scene==='free')makeMove(dx,dy);if(SCN[scene]&&SCN[scene].move)SCN[scene].move(dx,dy)}
 function up(){if(!ptr.down)return;ptr.down=false;if(held){held.t=9;held=null}if(btnDraw.on){const k=btnDraw.on,hit=btnHit()===k;btnDraw.on=null;if(!tr&&hit)btnGo(k);return}if(tr||ptr.sc!==scene)return;if(SCN[scene]&&SCN[scene].up)return SCN[scene].up();if(scene==='home')homeUp();else if(scene==='make'||scene==='free')makeUp()}
 /* 好幾根手指（或手掌）一起放在螢幕上：正在拖的那一根不會被打斷；它停住時，新點的或另一根在動的手指才接手 */
-const PT=new Map(),busy=()=>ptr.down&&PT.has(ptr.id)&&ptr.mv>12&&T-(ptr.lm||-9)<.35;
-cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,e.clientY]);if(busy())return;if(ptr.down)up();down(e.clientX,e.clientY,e.pointerId)});
-cv.addEventListener('pointermove',e=>{const q=PT.get(e.pointerId);if(!q||ptr.down&&e.pointerId===ptr.id){if(!ptr.down||e.pointerId===ptr.id)move(e.clientX,e.clientY);if(q){q[0]=e.clientX;q[1]=e.clientY}return}
- if(Math.hypot(e.clientX-q[0],e.clientY-q[1])>24&&!busy()&&(!ptr.down||T-(ptr.lm||-9)>.35)){q[0]=e.clientX;q[1]=e.clientY;if(ptr.down)up();down(e.clientX,e.clientY,e.pointerId)}});
+const evY=e=>e.clientY-cvY,PT=new Map(),busy=()=>ptr.down&&PT.has(ptr.id)&&ptr.mv>12&&T-(ptr.lm||-9)<.35;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,evY(e)]);if(busy())return;if(ptr.down)up();down(e.clientX,evY(e),e.pointerId)});
+cv.addEventListener('pointermove',e=>{const q=PT.get(e.pointerId);if(!q||ptr.down&&e.pointerId===ptr.id){if(!ptr.down||e.pointerId===ptr.id)move(e.clientX,evY(e));if(q){q[0]=e.clientX;q[1]=evY(e)}return}
+ if(Math.hypot(e.clientX-q[0],evY(e)-q[1])>24&&!busy()&&(!ptr.down||T-(ptr.lm||-9)>.35)){q[0]=e.clientX;q[1]=evY(e);if(ptr.down)up();down(e.clientX,evY(e),e.pointerId)}});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{PT.delete(e.pointerId);if(e.pointerId===ptr.id)up()});
 for(const n of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])cv.addEventListener(n,e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();const h=hint()||{x:W/2,y:H/2};down(h.x,h.y,-1);setTimeout(up,60)}});
@@ -2584,7 +2590,12 @@ function tick(dt){T+=dt;ptr.t+=dt;idle+=dt;ptr.sp=(ptr.sp||0)*Math.exp(-5*dt);pt
 function frame(ms){requestAnimationFrame(frame);try{frame1(ms);oops.n=0}catch(e){oops(e)}}
 /* 畫面出錯也不會卡住：先把畫布重設再畫，連續出錯就存檔回首頁，還是不行就重新載入一次 */
 function oops(e){console.error(e);oops.n=(oops.n||0)+1;g=main;size();ps=[];if(oops.n<9)return;oops.n=0;oops.k=(oops.k||0)+1;tr=null;speakQ=[];held=null;btnDraw.on=null;ptr.down=false;try{SV.cur=null;save()}catch(x){}try{if(oops.k>3&&!sessionStorage.getItem('zoey.r')){sessionStorage.setItem('zoey.r',1);location.reload();return}}catch(x){}try{enter('home')}catch(x){}}
-function frame1(ms){speechTick();const dt=min(.04,(ms-last)/1000||.016);last=ms;for(let i=0;i<SPD;i++)tick(dt);
+/* iPadOS 26 的主畫面版：狀態列那一條、最底下網頁畫不到的那一條，都跟著場景換顏色。
+ WebKit 看到上緣有一塊「固定、滿版、不透明」的元素，就用它的底色填狀態列，不會再把畫面糊掉（.rim，寫在 web.py） */
+const rimC=document.createElement('canvas');rimC.width=16;rimC.height=2;
+function rim(){const L=document.querySelectorAll('.rim');if(!L.length)return;try{const x=rimC.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,3,cv.width,2,0,0,16,1);x.drawImage(cv,0,cv.height-4,cv.width,2,0,1,16,1);const d=x.getImageData(0,0,16,2).data,c=j=>'rgb('+[0,1,2].map(k=>{let v=0;for(let i=0;i<16;i++)v+=d[(j*16+i)*4+k];return Math.round(v/16)})+')',top=scene==='make'||scene==='free'?'#f2867c':c(0);
+ for(const e of L)e.style.backgroundColor=top;document.documentElement.style.backgroundColor=document.body.style.backgroundColor=c(1)}catch(e){}}
+function frame1(ms){speechTick();if(rimT&&!tr&&ms>rimT){rimT=0;rim()}const dt=min(.04,(ms-last)/1000||.016);last=ms;for(let i=0;i<SPD;i++)tick(dt);
  g.clearRect(0,0,W,H);(({home:homeDraw,walk:walkDraw,make:makeDraw,free:makeDraw,party:partyDraw,clear:clearDraw,bridge:bridgeDraw})[scene]||SCN[scene].draw)(dt);parts(dt);if(scene==='make'||scene==='free')praiseDraw(dt);if(!tr){if(scene==='clear'&&D.t>.5||scene==='gala'&&D.st==='open'||scene==='gem'&&D.f)ticket();btnDraw()}hand(dt);
  if(tr){const f=tr.f||(tr.f=['berry','mango','blue','matcha','honey','milk'][Math.floor(rnd()*6)]),c=FL[f],N=port?6:11,cw=W/N,inn=tr.t<.55,k=inn?ez(tr.t/.5):ez((tr.t-.62)/.55),top=inn?-60:k*(H*1.45)-H*.14-60,bot=inn?k*(H*1.45)-H*.2:H+80;
   const edge=(y,up)=>{for(let i=0;i<=N;i++){const a=up?N-i:i,l=(sr(a+3)*.16+.03)*H*(up?.55:1);const x=a*cw,d=up?-1:1;if(!i)g.lineTo(x,y);const x1=x+d*cw*.5,x2=x+d*cw;g.bezierCurveTo(x+d*cw*.08,y+l*1.3,x1+d*cw*.4,y+l*1.3,x2,y)}};
