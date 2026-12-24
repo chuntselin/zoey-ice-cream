@@ -1,4 +1,4 @@
-# record every Chinese line with the Taiwanese voice. resumable: one wav per line in tts/tw. usage: rec_tw.py [pack]
+# record every Chinese line with the Taiwanese voice. resumable: one wav per line in tts/tw. usage: rec_tw.py [pack [all]]
 import os,sys,json,re,hashlib,time,numpy as np,soundfile as sf
 os.chdir(os.path.dirname(os.path.abspath(__file__)));os.makedirs('tts/tw',exist_ok=True)
 from spk import spk
@@ -6,11 +6,12 @@ EX=['翅膀刺到了，痛痛！','身體刺到了，痛痛！','肚子擦破皮
 L=json.load(open('lines.json'));L+=[t for t in EX if t not in L];fn=lambda t:'tts/tw/'+hashlib.md5(spk(t).encode()).hexdigest()[:16]+'.wav'
 if 'pack' in sys.argv:
     from tts2 import master,mp3
-    V={}
+    V={} if 'all' in sys.argv else json.loads(open('data/voice-zh.js').read().split('window.VZH=')[1].rstrip().rstrip(';'));V={t:V[t] for t in L if t in V};n=0      # only lines that have no recording in the game yet; 'pack all' redoes every line that has a wav
     for t in L:
-        if os.path.exists(fn(t)):y,o=sf.read(fn(t));V[t]=mp3(master(y,o),56)
+        if t in V:continue
+        if os.path.exists(fn(t)):y,o=sf.read(fn(t));V[t]=mp3(master(y,o),56);n+=1
         else:print('missing',t)
-    open('data/voice-zh.js','w').write('/* 中文旁白：台灣國語女聲 */\nwindow.VZH='+json.dumps(V,indent=0,ensure_ascii=False)+';\n');print('packed',len(V));sys.exit()
+    open('data/voice-zh.js','w').write('/* 中文旁白：台灣國語女聲 */\nwindow.VZH='+json.dumps(V,indent=0,ensure_ascii=False)+';\n');print('packed',len(V),'new',n);sys.exit()
 from zv import *;from asrm import hear,score;from wavinfo import f0s;from speechmos import dnsmos;import scipy.signal as ss
 REF,RO=sf.read('tts/ref_tw.wav');RT='哇！好漂亮喔！我們一起來玩吧！';D='tts/zv/m/sherpa-onnx-zipvoice-distill-fp32-zh-en-emilia'
 W=[t for t in L if not os.path.exists(fn(t))];print('to record',len(W),flush=True)

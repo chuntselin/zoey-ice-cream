@@ -11,7 +11,7 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 ## 建置流程
 
 - `game_v7.html` 是引擎，`core.py` 逐條修補成 `base.html`（每個舊字串都必須存在，否則會報錯）
-- `build.py` 把 `isl/*.js`、`princess.js`、`wear.js`、`scenes.js`、`map.js`、`clinic.js`、`castle.js` 併進去
+- `build.py` 把 `isl/*.js`、`princess.js`、`wear.js`、`scenes.js`、`map.js`、`clinic.js`、`castle.js`、`code.js` 併進去
 - `split.py` 把錄音切成 `v00.js`（共用）、`v01–v20.js`（每座島）、`v21.js`（診所、城堡）
 - `web.py` 產生 `docs/`：加上主畫面圖示、離線快取，檔名帶內容指紋，改版只重抓有變的檔案
 
@@ -21,6 +21,7 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 | `princess.js`、`wear.js` | 存檔裡的公主資料、換裝、舞會、寶石；57 套衣服 |
 | `clinic.js` | 八種小傷、診所工具與步驟 |
 | `castle.js`、`map.js`、`scenes.js` | 首頁與城堡、地圖、遊樂園 |
+| `code.js` | 進度代碼、QR code、進度卡、讀回進度；格式見 `CODE.md` |
 
 ## 上線
 
@@ -31,6 +32,7 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 1. 欄位只能增加，不能改名、改意思或刪除；不認得的欄位原樣保留
 2. 改到存檔時，先把目前版本的存檔樣本放進 `tests/saves/`，並讓 `saves.py` 全部通過
 3. `VERSION` 每版加一，換版本時遊戲會自動備份舊存檔
+4. 新增會收集的東西時，同時加進進度代碼的擴充區（新標籤），不能動第 1 版的順序；`tcode.py` 必須全部通過
 
 ## 設計規則
 
@@ -41,7 +43,7 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 
 ## 測試
 
-`saves.py` 舊存檔、`ut.py 0 100 L` 逐關、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`trx.py 0` 動物受傷時的動作。`L` 是橫向，`P` 是直向。
+`saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`trx.py 0` 動物受傷時的動作。`L` 是橫向，`P` 是直向。
 
 ## 錄音
 

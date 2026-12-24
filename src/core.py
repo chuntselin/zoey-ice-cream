@@ -179,6 +179,7 @@ r("if(tr)return;puff(x,y,5,","if(tr)return;btnDraw.on=btnHit();if(btnDraw.on)ret
 r("ptr.down=false;if(held){held.t=9;held=null}if(tr)return;","ptr.down=false;if(held){held.t=9;held=null}if(btnDraw.on){const k=btnDraw.on;btnDraw.on=null;if(!tr&&btnHit()===k)btnGo(k);return}if(tr)return;")
 r("ptr.mv+=d;ptr.sp=","ptr.mv+=d;if(btnDraw.on)return;ptr.sp=")
 r("praiseDraw(dt);hand(dt);","praiseDraw(dt);if(!tr)btnDraw();hand(dt);")
+r("if(!tr)btnDraw();hand(dt);","if(!tr){if(scene==='clear'&&D.t>.5||scene==='gala'&&D.st==='open')ticket();btnDraw()}hand(dt);")
 r("if(w.lv%5===4)","if(w.lv%5===4)",False)
 # HOMEBTN
 r("if(m.free)bell(max(46,W*.055),max(84,H*.12),1.35);","")
@@ -269,6 +270,7 @@ function take(q){SV={done:""")
 r("PX=okPx(q.px);upPx(q.px)}","PX=okPx(q.px);upPx(q.px);keepX(q)}")
 r("try{const q=JSON.parse(localStorage.getItem('zoey.save')||'null');if(okSave(q))take(q);else take(","try{let q=rdS(SK);if(q)bakup(q);else q=BK.map(rdS).filter(x=>x).sort((a,b)=>(+b.t||0)-(+a.t||0))[0];if(q)take(q);else take(")
 r("SV.px=outPx();SV.done=done;SV.look=LOOK;SV.t=Date.now();const j=JSON.stringify(SV);","SV.px={...XP,...outPx()};SV.done=done;SV.look=LOOK;SV.t=Date.now();SV.ver=VER;const j=JSON.stringify({...XT,...SV});")
+r("const j=JSON.stringify({...XT,...SV});try{localStorage.setItem('zoey.save',j)}catch(e){}","const j=JSON.stringify({...XT,...SV});try{localStorage.setItem('zoey.save',j)}catch(e){}try{ckPut()}catch(e){}")
 r("set(JSON.parse(JSON.stringify(SV)))","set(JSON.parse(JSON.stringify({...XT,...SV})))")
 r("const nextLv=()=>","""/* 搬家連結：網址帶 ?s=（存檔的 base64url）就併進來，只併一次 */
 try{const h=/[?#&]s=([\\w-]+)/.exec(location.search+location.hash);if(h&&localStorage.getItem('zoey.imp')!==h[1].slice(0,60)){const q=JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,'+').replace(/_/g,'/')))));if(okSave(q)){if(rdS(SK)){done=max(done,cl(+q.done,0,LEVELS.length));LOOK={...q.look,...LOOK};mixPx(q.px)}else take(q);save();localStorage.setItem('zoey.imp',h[1].slice(0,60))}}}catch(e){}

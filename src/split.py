@@ -6,7 +6,7 @@ for i,(a,n,b) in enumerate(L):
     e.setdefault(a,i//5+1);z[n+'！叮叮，搖鈴鐺！']=i//5+1
     for t in re.findall(r"(?:want|yum):'([^']+)'",b):z.setdefault(t,i//5+1)
 core=open('base.html').read()+open('scenes.js').read()+open('map.js').read()
-home=open('princess.js').read()+open('clinic.js').read()+open('castle.js').read()
+home=open('princess.js').read()+open('clinic.js').read()+open('castle.js').read()+open('code.js').read()
 # princess, clinic and castle speech goes in its own file (N+1), fetched right after the shared one
 pack='\n'.join(open(x).read() for x in glob.glob('isl/*.js'))
 for k in E:

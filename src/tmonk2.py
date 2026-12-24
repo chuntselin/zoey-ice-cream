@@ -22,7 +22,7 @@ with sync_playwright() as p:
     run('ball',"(()=>{done=5;PX=okPx({t:2,h:[0,1,2,3,4],run:{0:{w:0,f:[1,1,1,1,1],c:[1,1,1,1,1]}}});enter('gala',{isl:0});return 0})()","scene==='gem'",60)
     run('gem',"0","scene==='home'",30)
     # screens without an end: only look for errors
-    for sc in("enter('garden')","enter('closet')","enter('castle')","enter('home')","enter('clinic',{})","enter('gala',{isl:0,free:1})","enter('park')","enter('map')"):
+    for sc in("enter('card')","enter('garden')","enter('closet')","enter('castle')","enter('home')","enter('clinic',{})","enter('gala',{isl:0,free:1})","enter('park')","enter('map')"):
         t.ev("(()=>{done=37;PX=okPx({t:2,h:[0,1,2,3,4],g:[0,1],own:{0:[0,4]},rd:{0:2}});"+sc+";return 0})()");t0=time.time();seen=set()
         while time.time()-t0<9:rnd_tap(.02,.99,.01,.99);seen.add(t.ev("scene"))
         print(which,sc,'visited',sorted(seen),'errors',t.e[:1])

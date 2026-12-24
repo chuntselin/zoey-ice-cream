@@ -1,6 +1,6 @@
 import time
 from playwright.sync_api import sync_playwright
-S=[("map","0"),("walk","2"),("make","2"),("clear","{lv:2}"),("free","0"),("park","0"),("ball","undefined"),("bub","undefined"),("corn","undefined"),("bub","2"),("corn","4"),("party","{isl:1}"),("gala","{isl:0}"),("gem","1"),("bridge","0"),("tale","0"),("dress","0"),("closet","0")]
+S=[("map","0"),("walk","2"),("make","2"),("clear","{lv:2}"),("free","0"),("park","0"),("ball","undefined"),("bub","undefined"),("corn","undefined"),("bub","2"),("corn","4"),("party","{isl:1}"),("gala","{isl:0}"),("gem","1"),("bridge","0"),("tale","0"),("dress","0"),("closet","0"),("card","0")]
 with sync_playwright() as p:
     b=p.chromium.launch();e=[];files=[]
     for n,w,h in(("L",1133,744),("P",744,1133)):
