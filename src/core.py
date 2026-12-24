@@ -174,7 +174,7 @@ async function loadVoice(){for(const k of ['n1','n2','n3','bell','good','berry',
 r("if(!VB[k]){if(T-enT>.01&&!en.w){en.w=1;setTimeout(()=>{en.w=0;if(VB[k])en(k)},350)}return}","if(!VB[k]){const t0=T;en.w=k;if(VOICE[k])decE(k).then(()=>{if(en.w===k&&T-t0<.8)en(k)}).catch(()=>{});return}en.w=0;")
 r("const v=window.VZH&&VZH[t];if(!v)return null;","const v=window.VZH&&VZH[t];if(!v)return null;const K=Object.keys(ZB);if(K.length>24)delete ZB[K[0]];")
 r("if(!b){(window.__miss","if(!b){if(window.__vall)(window.__miss")
-r("function enter(s,a){scene=s;","function enter(s,a){if((s==='walk'||s==='make')&&a>=0)vFor(a);else vNext();scene=s;")
+r("function enter(s,a){scene=s;","function enter(s,a){if((s==='walk'||s==='make')&&a>=0)vFor(a);else vNext();rimT=performance.now()+400;scene=s;")
 # MAPFLOW: home -> map -> level -> clear -> (bonus) -> map
 r("later(.8,()=>b===0?goNext():","later(.8,()=>b===0?go('map'):")
 r("q===1?go('bub',w.lv+1):q===3?go('corn',w.lv+1):go('walk',w.lv+1)}","q===1?go('bub',w.lv+1):q===3?go('corn',w.lv+1):go('map',{auto:w.lv+1})}")
@@ -258,9 +258,9 @@ r("function blob(x,y,rx,ry,c,d,r=0){","function blob(x,y,rx,ry,c,d,r=0){if(REC)R
 r("if(c[0]==='r'&&c.endsWith(',0)'))return;","if(c[0]==='r'&&c.endsWith(',0)'))return;if(REC)REC.p=1;")
 r("const db=await claude.use('db');if(!db)return;","const u=await claude.use('user');if(!u||!await u.isOwner())return;const db=await claude.use('db');if(!db)return;")      # no sign-in bar for visitors
 # canvas size: measure the canvas itself (a home-screen app on iPad can report a wrong innerHeight), and look again after turning the iPad
-r("W=innerWidth;H=innerHeight;cv.width=W*d;","W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;SAT=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;cv.width=W*d;")
+r("W=innerWidth;H=innerHeight;cv.width=W*d;","W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cvY=cv.offsetTop||0;rimT=performance.now()+300;SAT=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;cv.width=W*d;")
 r("addEventListener('resize',size);size();","addEventListener('resize',size);for(const n of['orientationchange','pageshow'])addEventListener(n,()=>{setTimeout(size,120);setTimeout(size,700)});size();")
-r("function size(){","let SAT=0; /* 上方被狀態列蓋住的高度，只有從主畫面圖示打開時才有 */\nfunction size(){")
+r("function size(){","let SAT=0,cvY=0,rimT=1; /* SAT 上方被狀態列蓋住的高度；cvY 畫布從哪裡開始（主畫面圖示版從狀態列下面開始畫，所以 SAT 是 0） */\nfunction size(){")
 # SAVES: rules that every later version must keep (see the comment in the page); samples of old saves live in tests/saves
 r("function take(q){SV={done:","""/* ---------- 存檔規則（改版一定要遵守）----------
  1. 欄位只能增加，不能改名、改意思或刪掉；不認得的欄位原樣留著，退回舊版也不會掉
@@ -307,10 +307,10 @@ const spoutY=()=>""")
 # several fingers or a palm on the screen
 i=s.index("cv.addEventListener('pointerdown',e=>{");j=s.index("for(const n of['touchstart','touchmove'",i)
 s=s[:i]+"""/* 好幾根手指（或手掌）一起放在螢幕上：正在拖的那一根不會被打斷；它停住時，新點的或另一根在動的手指才接手 */
-const PT=new Map(),busy=()=>ptr.down&&PT.has(ptr.id)&&ptr.mv>12&&T-(ptr.lm||-9)<.35;
-cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,e.clientY]);if(busy())return;if(ptr.down)up();down(e.clientX,e.clientY,e.pointerId)});
-cv.addEventListener('pointermove',e=>{const q=PT.get(e.pointerId);if(!q||ptr.down&&e.pointerId===ptr.id){if(!ptr.down||e.pointerId===ptr.id)move(e.clientX,e.clientY);if(q){q[0]=e.clientX;q[1]=e.clientY}return}
- if(Math.hypot(e.clientX-q[0],e.clientY-q[1])>24&&!busy()&&(!ptr.down||T-(ptr.lm||-9)>.35)){q[0]=e.clientX;q[1]=e.clientY;if(ptr.down)up();down(e.clientX,e.clientY,e.pointerId)}});
+const evY=e=>e.clientY-cvY,PT=new Map(),busy=()=>ptr.down&&PT.has(ptr.id)&&ptr.mv>12&&T-(ptr.lm||-9)<.35;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,evY(e)]);if(busy())return;if(ptr.down)up();down(e.clientX,evY(e),e.pointerId)});
+cv.addEventListener('pointermove',e=>{const q=PT.get(e.pointerId);if(!q||ptr.down&&e.pointerId===ptr.id){if(!ptr.down||e.pointerId===ptr.id)move(e.clientX,evY(e));if(q){q[0]=e.clientX;q[1]=evY(e)}return}
+ if(Math.hypot(e.clientX-q[0],evY(e)-q[1])>24&&!busy()&&(!ptr.down||T-(ptr.lm||-9)>.35)){q[0]=e.clientX;q[1]=evY(e);if(ptr.down)up();down(e.clientX,evY(e),e.pointerId)}});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{PT.delete(e.pointerId);if(e.pointerId===ptr.id)up()});
 """+s[j:]
 r("ptr.x=x;ptr.y=y;ptr.t=0;if(!ptr.down)return;ptr.mv+=d;","ptr.x=x;ptr.y=y;ptr.t=0;if(!ptr.down)return;ptr.mv+=d;if(d>1)ptr.lm=T;")
@@ -319,7 +319,12 @@ r("Object.assign(ptr,{x,y,down:true,","Object.assign(ptr,{x,y,down:true,lm:T,")
 r("function frame(ms){const dt=","""function frame(ms){requestAnimationFrame(frame);try{frame1(ms);oops.n=0}catch(e){oops(e)}}
 /* 畫面出錯也不會卡住：先把畫布重設再畫，連續出錯就存檔回首頁，還是不行就重新載入一次 */
 function oops(e){console.error(e);oops.n=(oops.n||0)+1;g=main;size();ps=[];if(oops.n<9)return;oops.n=0;oops.k=(oops.k||0)+1;tr=null;speakQ=[];held=null;btnDraw.on=null;ptr.down=false;try{SV.cur=null;save()}catch(x){}try{if(oops.k>3&&!sessionStorage.getItem('zoey.r')){sessionStorage.setItem('zoey.r',1);location.reload();return}}catch(x){}try{enter('home')}catch(x){}}
-function frame1(ms){speechTick();const dt=""")
+/* iPadOS 26 的主畫面版：狀態列那一條、最底下網頁畫不到的那一條，都跟著場景換顏色。
+ WebKit 看到上緣有一塊「固定、滿版、不透明」的元素，就用它的底色填狀態列，不會再把畫面糊掉（.rim，寫在 web.py） */
+const rimC=document.createElement('canvas');rimC.width=16;rimC.height=2;
+function rim(){const L=document.querySelectorAll('.rim');if(!L.length)return;try{const x=rimC.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,3,cv.width,2,0,0,16,1);x.drawImage(cv,0,cv.height-4,cv.width,2,0,1,16,1);const d=x.getImageData(0,0,16,2).data,c=j=>'rgb('+[0,1,2].map(k=>{let v=0;for(let i=0;i<16;i++)v+=d[(j*16+i)*4+k];return Math.round(v/16)})+')',top=scene==='make'||scene==='free'?'#f2867c':c(0);
+ for(const e of L)e.style.backgroundColor=top;document.documentElement.style.backgroundColor=document.body.style.backgroundColor=c(1)}catch(e){}}
+function frame1(ms){speechTick();if(rimT&&!tr&&ms>rimT){rimT=0;rim()}const dt=""")
 r(" requestAnimationFrame(frame)}\n","}\n")
 r("window.__g={spd(n){SPD=n},","window.__g={spd(n){SPD=n},btns:()=>btns(),")
 open('base.html','w').write(s);print(len(s))

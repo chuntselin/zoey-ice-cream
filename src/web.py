@@ -12,8 +12,16 @@ def r(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:80]);s=s.replace(a,b)
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s,count=1)
-r('user-scalable=no">','user-scalable=no,viewport-fit=cover">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="小羽冰淇淋">\n<meta name="robots" content="noindex,nofollow">\n<link rel="apple-touch-icon" href="'+ICON(180)+'">\n<link rel="icon" type="image/png" href="'+ICON(192)+'">\n<link rel="manifest" href="manifest.webmanifest">')
-r(':root{color-scheme:light}',':root{color-scheme:light;--sat:env(safe-area-inset-top)}')
+r('user-scalable=no">','user-scalable=no,viewport-fit=cover">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<meta name="apple-mobile-web-app-title" content="小羽冰淇淋">\n<meta name="robots" content="noindex,nofollow">\n<link rel="apple-touch-icon" href="'+ICON(180)+'">\n<link rel="icon" type="image/png" href="'+ICON(192)+'">\n<link rel="manifest" href="manifest.webmanifest">')
+# iPadOS 26: the status bar lies over the page and blurs it, and an icon added with black-translucent also gets a page that is one status bar too short. So the picture starts below the status bar,
+# and .rim gives WebKit the colour for the bar: a fixed, full-width, opaque element at the top edge replaces the blur (hit test 4 px below the top centre, more than 10 px high; WebKit LocalFrameView::fixedContainerEdges)
+r('canvas{position:fixed;inset:0;width:100%;height:100%;','canvas{position:fixed;top:env(safe-area-inset-top);left:0;width:100%;height:calc(100% - env(safe-area-inset-top));')
+r('</style>\n</head>','''.rim{position:fixed;top:0;left:0;right:0;background-color:#b6aac8;pointer-events:none}
+#lid{height:env(safe-area-inset-top)}
+#edge{height:12px;z-index:2147483647;-webkit-background-clip:text;background-clip:text}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+</style>\n</head>''')
+r('<div id="grain"','<div id="lid" class="rim" aria-hidden="true"></div>\n<div id="edge" class="rim" aria-hidden="true"></div>\n<div id="grain"')
 r('<script src="art.js"></script>','<script>window.HV='+json.dumps(HV,separators=(',',':'))+'</script>\n<script src="art.js?'+HV['art.js']+'"></script>')
 r('</body>',"<script>if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{const f=()=>window.__vall?r.active&&r.active.postMessage('fill'):setTimeout(f,3000);f()}).catch(()=>{})</script>\n</body>")
 open(out+'/index.html','w').write(s)
