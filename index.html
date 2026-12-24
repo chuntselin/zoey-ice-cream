@@ -1674,7 +1674,7 @@ const okSave=q=>q&&typeof q==='object'&&Number.isFinite(+q.done);
  1. 欄位只能增加，不能改名、改意思或刪掉；不認得的欄位原樣留著，退回舊版也不會掉
  2. 每個版本的存檔樣本放在 tests/saves，上線前每一份都要讀得回來
  3. 每次打開先把上次的存檔留一份（zoey.b0 最新，共三份；換版本時一定留），主存檔讀不到就用最新的備份 */
-const VER=111,SK='zoey.save',BK=['zoey.b0','zoey.b1','zoey.b2'];let XT={},XP={};
+const VER=112,SK='zoey.save',BK=['zoey.b0','zoey.b1','zoey.b2'];let XT={},XP={};
 const rdS=k=>{try{const q=JSON.parse(localStorage.getItem(k)||'null');return okSave(q)?q:null}catch(e){return null}};
 const keepX=q=>{for(const k in q)if(!(k in SV)&&k!=='px'&&k!=='ver')XT[k]=q[k];const o=outPx();if(q.px&&typeof q.px==='object')for(const k in q.px)if(!(k in o))XP[k]=q.px[k]};
 function bakup(q){try{const b=rdS(BK[0]),A=JSON.stringify(q);if(b&&(JSON.stringify(b)===A||(b.ver||0)===(q.ver||0)&&(q.ver||0)===VER&&(+q.t||0)-(+b.t||0)<144e5))return;for(let i=2;i>0;i--){const v=localStorage.getItem(BK[i-1]);if(v)localStorage.setItem(BK[i],v)}localStorage.setItem(BK[0],A)}catch(e){}}
@@ -2001,7 +2001,7 @@ function taiwanA(){pa('#7fb069',()=>{g.moveTo(-150,0);g.quadraticCurveTo(-90,140
 function italyA(){pa('#e8b06a',()=>{g.moveTo(-120,0);g.lineTo(0,200);g.lineTo(120,0);g.closePath()});st();blob(-64,-18,62,50,'#a5cf8a','#83b368');blob(64,-18,62,50,'#f7a0b2','#e07f94');blob(0,-46,70,56,'#fff6e6','#ecd6b4');at(20,-84,.9,()=>{for(let i=0;i<4;i++){rr(-20+i,-24-i*24,40-i*2,23,4,'#fffaf0');st(INK,2);for(let k=-1;k<2;k++)rr(k*11-3,-19-i*24,6,13,3,'#e2c9a0')}},.14)}
 ISLE[0].art=taiwanA;ISLE[1].art=italyA;
 const MAPN=()=>LEVELS.length,SEG=1010,NODE=i=>{const b=Math.floor(i/5),k=i%5;return[b*SEG+150+k*165,sin(i*1.25+.4)*122+(k%2?26:-26)]};
-const mU=()=>port?W/600:H/600,mXY=(a,c)=>port?[W/2+c*mU(),H*.64-(a-D.sc)*mU()]:[W*.36+(a-D.sc)*mU(),(H-stH())*.605+c*mU()];
+const mU=()=>port?W/600:H/600,mXY=(a,c)=>port?[W/2+c*mU(),H*.64-(a-D.sc)*mU()]:[W*.36+(a-D.sc)*mU(),(H-stH())*.615+c*mU()*.93];
 /* ---------- 全螢幕 ----------
  首頁右上角的鈕，按了才進。Safari 的網頁全螢幕往下滑就會退出（蘋果的設計，網頁關不掉），所以不自動重進。
  從主畫面圖示打開時本來就是全螢幕，不顯示這顆鈕 */
@@ -2030,7 +2030,7 @@ const stUp=()=>{const q=ST.d;ST.d=null;ST.to=cl(ST.to,0,stMax());if(!q||q.m>14)r
 /* 小島列：現在這座島放大並捲到中間，到過或有收集到東西的才亮 */
 function isleStrip(cur,any){const h=stH(),n=mB(),q=W/stN(),k=min(q*.96,h-8),C=cl(cur-(stN()-1)/2,0,stMax());if(ST.sc!==scene||T-ST.t>.4){ST.x=ST.to=C;ST.cur=cur}if(ST.cur!==cur){ST.cur=cur;if(!ST.d)ST.to=C}ST.sc=scene;ST.t=T;ST.x+=(cl(ST.to,-.3,stMax()+.3)-ST.x)*.16;g.fillStyle='rgba(255,250,240,.9)';g.fillRect(0,H-h,W,h);ln([[0,H-h],[W,H-h]],INK,2.5);for(let b=max(0,Math.floor(ST.x));b<min(n,Math.ceil(ST.x+stN()));b++){const x=(b-ST.x+.5)*q,on=b===cur,z=on?1.12:1;if(on)rr(x-q*.48,H-h+3,q*.96,h-5,10,'#ffd98a');g.globalAlpha=any(b)?1:.32;g.drawImage(isleIcon(b),x-k*z/2,H-h/2-k*z/2,k*z,k*z);g.globalAlpha=1}}
 /* 這一輪借的衣服＋五顆星（吃過冰亮星星、治好變愛心）；沒有進行中就列出還有哪些衣服可以拿 */
-function roundSign(b){const R=PX.run[b],S2=setsOf(b),own=PX.own[b]||[];at(0,R?-64:62,1,()=>{const w=R?(R.w>=0?270:214):S2.length*46+26;rr(-w/2,-29,w,60,26,'rgba(255,250,240,.94)');st(INK,3);if(R){const x0=R.w>=0?-64:-78;if(R.w>=0)setIcon(S2[R.w],-103,2,56);for(let i=0;i<5;i++)at(x0+i*39,1,1,()=>{if(R.c[i]){heart(14,'#ff5f86');st(INK,2.6)}else{star(17,R.f[i]?'#ffc531':'#e6dccf');st(INK,2.6)}})}
+function roundSign(b,s,u){const R=PX.run[b],S2=setsOf(b),own=PX.own[b]||[],w=R?(R.w>=0?270:214):S2.length*46+26,oy=R?-64:62;/* 回首頁的鈕會蓋到左上角的星星：讓星星靠在鈕的右邊，旁邊有小羽時縮小一點；這座島滑走了才一起離開 */let ox=0,z=1;const h=R&&btns()[0];if(h){const k=cl(1-(abs(s[1]+oy*u-h[2])-h[3]-30*u)/(26*u),0,1),L=h[1]+h[3]+9,p=max(0,L+w/2*u-s[0])/u;if(!port)z=mix(1,cl(1-(p-90)/130*.33,.67,1),k);ox=k*max(0,min(L+w/2*u*z,port?W:mXY(b*SEG+700,0)[0])-s[0])/u;roundSign.x0=s[0]+(ox-w/2*z)*u;roundSign.y0=s[1]+(oy-29*z)*u}at(ox,oy,z,()=>{rr(-w/2,-29,w,60,26,'rgba(255,250,240,.94)');st(INK,3);if(R){const x0=R.w>=0?-64:-78;if(R.w>=0)setIcon(S2[R.w],-103,2,56);for(let i=0;i<5;i++)at(x0+i*39,1,1,()=>{if(R.c[i]){heart(14,'#ff5f86');st(INK,2.6)}else{star(17,R.f[i]?'#ffc531':'#e6dccf');st(INK,2.6)}})}
  else S2.forEach((q,i)=>{const x=(i-(S2.length-1)/2)*46;if(own.includes(i))wearIcon('d',q.d,x,1,48);else if(GI){const m=silo('d'+q.d,200,200,()=>wearIcon('d',q.d,0,0,180));g.drawImage(m,x-27,-27,54,54)}})})}
 SCN.map={song:'twinkle',
  init(o){const a=o&&o.auto!==undefined?min(o.auto,LEVELS.length-1):undefined,c=a===undefined?nextLv():a;D={cur:c,auto:a,from:a>0?a-1:a,sc:NODE(a>0?a-1:c)[0],v:0,t:0,mv:0,hold:0,card:null};later(.7,()=>{if(a===undefined)say('選一個地方，出發！');else say('往下一站，走囉！')})},
@@ -2055,7 +2055,7 @@ SCN.map={song:'twinkle',
    land('rgba(40,110,140,.35)',16*u,1.05);land('#f6e2b0',7*u,1.045);land('#f6e2b0',0,1.045);land(p.top==='#fff'||p.night?({hanabi:'#c9bfe0',aurora:'#d3e2f0',fiesta:'#e8c9a0',carnival:'#d9b8e0'}[LEVELS[b*5].bg]||'#eef5fa'):p.top,0,.985);land('rgba(255,255,255,.16)',-9*u,.93);
    for(let k=0;k<9;k++){const q=mXY(mid-390+sr(b*9+k)*780,(sr(b*7+k)>.5?1:-1)*(170+sr(k+b)*50));el(q[0],q[1],(10+sr(k)*9)*u,(8+sr(k)*6)*u,'rgba(80,140,70,.22)')}
    const s=mXY(b*SEG+(port?905:480),port?(NODE(b*5+4)[1]>0?-120:120):-214);if(I.art)at(...mXY(b*SEG+(port?300:890),port?(NODE(b*5+1)[1]>0?-190:190):-150),u*.62,I.art);
-   at(s[0],s[1],u,()=>{const t=I.name,f=34;g.font=f+'px Huninn,"PingFang TC",sans-serif';g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(t).width+58;rr(-tw/2,-28,tw,56,26,done>=b*5?'#f2867c':'#b9b4ae');st(INK,3);g.fillStyle='#fffaf0';g.fillText(t,0,2);if(WEAR[b])roundSign(b)})}
+   at(s[0],s[1],u,()=>{const t=I.name,f=34;g.font=f+'px Huninn,"PingFang TC",sans-serif';g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(t).width+58;rr(-tw/2,-28,tw,56,26,done>=b*5?'#f2867c':'#b9b4ae');st(INK,3);g.fillStyle='#fffaf0';g.fillText(t,0,2);if(WEAR[b])roundSign(b,s,u)})}
   // 路線
   const seg=(i,on)=>{const a=NODE(i),b=NODE(i+1),n=(i%5===4)?16:9;for(let k=1;k<n;k++){const t=k/n,q=mXY(mix(a[0],b[0],t),mix(a[1],b[1],t)+sin(t*PI)*(i%2?-24:24));if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;el(q[0],q[1],8*u,8*u,INK);el(q[0],q[1],5.6*u,5.6*u,i%5===4?['#f0605a','#ff9f45','#ffd34d','#74c47a','#5a9be8','#a583d6'][k%6]:on?'#ffd34d':'#fff')}};for(let i=0;i<N-1;i++)seg(i,i<done);
   // 關卡點
