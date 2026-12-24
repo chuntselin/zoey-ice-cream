@@ -5,7 +5,7 @@
 ```bash
 cd src && ./setup.sh            # 第一次：從 docs/ 還原素材與錄音，並建置
 python3 core.py && python3 build.py   # 改完程式後建置，產生 game/index.html
-./release.sh 106 "這版改了什麼"   # 上線：建置 → 舊存檔測試 → 產生 docs/ → 網站測試 → commit + tag + push
+./release.sh 106 "這版改了什麼"   # 上線：建置 → 舊存檔測試 → 產生 docs/ → 網站測試 → 推到 main 與 gh-pages
 ```
 
 ## 建置流程
@@ -21,6 +21,10 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 | `princess.js`、`wear.js` | 存檔裡的公主資料、換裝、舞會、寶石；57 套衣服 |
 | `clinic.js` | 八種小傷、診所工具與步驟 |
 | `castle.js`、`map.js`、`scenes.js` | 首頁與城堡、地圖、遊樂園 |
+
+## 上線
+
+GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `release.sh` 更新，不要直接改。每一版是 `main` 上的一個 commit，標題開頭寫版本號。退回舊版：`git checkout <舊 commit> -- docs`，再推一次 `gh-pages`。
 
 ## 存檔規則（一定要遵守）
 
