@@ -179,7 +179,7 @@ r("if(tr)return;puff(x,y,5,","if(tr)return;btnDraw.on=btnHit();if(btnDraw.on)ret
 r("ptr.down=false;if(held){held.t=9;held=null}if(tr)return;","ptr.down=false;if(held){held.t=9;held=null}if(btnDraw.on){const k=btnDraw.on;btnDraw.on=null;if(!tr&&btnHit()===k)btnGo(k);return}if(tr)return;")
 r("ptr.mv+=d;ptr.sp=","ptr.mv+=d;if(btnDraw.on)return;ptr.sp=")
 r("praiseDraw(dt);hand(dt);","praiseDraw(dt);if(!tr)btnDraw();hand(dt);")
-r("if(!tr)btnDraw();hand(dt);","if(!tr){if(scene==='clear'&&D.t>.5||scene==='gala'&&D.st==='open')ticket();btnDraw()}hand(dt);")
+r("if(!tr)btnDraw();hand(dt);","if(!tr){if(scene==='clear'&&D.t>.5||scene==='gala'&&D.st==='open'||scene==='gem'&&D.f)ticket();btnDraw()}hand(dt);")
 r("if(w.lv%5===4)","if(w.lv%5===4)",False)
 # HOMEBTN
 r("if(m.free)bell(max(46,W*.055),max(84,H*.12),1.35);","")

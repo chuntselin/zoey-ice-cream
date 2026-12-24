@@ -199,7 +199,7 @@ SCN.gala={song:'lav',init(a){let i=a&&a.isl||0;const gift=ballOf()===i;let c;if(
 /* ---- 找到寶石，裝回皇冠 ---- */
 SCN.gem={song:'twinkle',init(i){i=+i||0;D={isl:i,t:0,old:PX.g.includes(i),has:PX.g.filter(k=>k!==i),f:0};later(.8,()=>say('找到一顆寶石了！'));later(1,()=>S.yay())},
  take(){const w=D;if(w.f||w.t<1)return;w.f=.001;S.bell();en('gemw');if(!PX.g.includes(w.isl)){PX.g.push(w.isl);save()}},
- geo(){const s=min(W/900,H/640)*(port?1.35:1);return{s,cx:W/2,cy:H*(port?.3:.36),gx:W/2,gy:H*(port?.6:.71)}},
+ geo(){const s=min(W/900,H/640)*(port?1.35:1);return{s,cx:W/2,cy:H*(port?.33:.36),gx:W/2,gy:H*(port?.6:.71)}},
  upd(dt){const w=D;w.t+=dt;if(!w.f&&w.t>7)SCN.gem.take();if(w.f){w.f+=dt;if(w.f>1.25&&!w.in){w.in=1;const G=SCN.gem.geo(),p=GEMP[GEMO[w.isl]];S.yay();puff(G.cx+p[0]*G.s*1.5,G.cy+p[1]*G.s*1.5,34,[GEMC[w.isl],'#fff','#ffd34d'],{v:380,g:120,l:1.4,s:10,k:'star'});const n=w.has.length+1;later(1.2,()=>{if(n<=10)en('n'+n)})}if(w.f>4.8&&!w.out){w.out=1;WEAR[w.isl]?go('home'):go('bridge',w.isl)}}},
  down(){if(!D.f)SCN.gem.take();else magic(ptr.x,ptr.y,8)},hint(P){if(D.f||D.t<1.6)return null;const G=SCN.gem.geo();return P(G.gx+14*G.s,G.gy+20*G.s)},
  draw(){const w=D,{s,cx,cy,gx,gy}=SCN.gem.geo(),c=GEMC[w.isl];sky2('#6a4fb0','#c98ad0','#ffd9c9');for(let i=0;i<30;i++)at(sr(i)*W,sr(i+40)*H,s*(.3+.22*sin(T*2+i)),()=>star(14,'#fff6c9'));shine(cx,cy-30*s,s*1.7,12);const q=ez(cl(w.f/1.2)),p=GEMP[GEMO[w.isl]];
